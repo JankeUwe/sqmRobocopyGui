@@ -19,6 +19,8 @@ PowerShell 5.1 and PowerShell 7. The user interface is German.
 
 ## Start
 
+From the PowerShell Gallery: `Install-Module sqmRobocopyGui -Scope CurrentUser`, then `Show-sqmRobocopyGui`.
+
 ```powershell
 .\Start-sqmRobocopyGui.cmd                                    # straight from the folder, no install
 Show-sqmRobocopyGui                                           # after Install.cmd
