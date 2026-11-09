@@ -20,7 +20,8 @@ aus und fuehrt robocopy auf Wunsch direkt aus, zuerst als Trockenlauf.
 | Weg | Befehl |
 |---|---|
 | Ohne Installation | `Start-sqmRobocopyGui.cmd` im Modulordner doppelklicken |
-| Installation | `Install.cmd` (immer fuer alle Benutzer, fordert UAC an) |
+| Installation (Gallery) | `Install-Module sqmRobocopyGui -Scope CurrentUser`, danach `Show-sqmRobocopyGui` |
+| Installation (Repository) | `Install.cmd` (immer fuer alle Benutzer, fordert UAC an) |
 | Nach Installation | Startmenue-Eintrag `sqmRobocopyGui` (legt `Install.cmd` an) oder `Show-sqmRobocopyGui`, optional `-Source`, `-Destination`, `-CommandLine` |
 
 Voraussetzungen: Windows PowerShell 5.1 oder PowerShell 7 unter Windows, .NET Framework 4.5.

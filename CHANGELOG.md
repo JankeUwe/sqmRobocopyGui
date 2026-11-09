@@ -1,5 +1,11 @@
 # sqmRobocopyGui - Changelog
 
+## [Unreleased]
+
+### Veroeffentlicht auf der PowerShell Gallery
+
+- `Install-Module sqmRobocopyGui -Scope CurrentUser`. README und Handbuch nennen die Gallery-Installation.
+
 ## [0.1.5.1] - 2026-11-03
 
 ### Fehler
