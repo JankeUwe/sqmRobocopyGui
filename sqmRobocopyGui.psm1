@@ -4,7 +4,8 @@
 	===========================================================================
 #>
 
-$script:srgModuleVersion = '0.1.0.0'
+# Version aus dem Manifest, damit Titelleiste und erzeugte Skripte nicht veralten
+$script:srgModuleVersion = try { [string](Import-PowerShellDataFile (Join-Path $PSScriptRoot 'sqmRobocopyGui.psd1')).ModuleVersion } catch { '0.0.0.0' }
 # zuletzt benutzte Quellen/Ziele der GUI
 $script:srgConfigPath    = Join-Path $env:APPDATA 'sqmRobocopyGui\config.json'
 # Zustand der (einen) offenen GUI-Instanz - Event-Handler laufen im Modul-Kontext

@@ -20,115 +20,115 @@
 
 $script:srgParameters = @(
 	# --- Kopieren --------------------------------------------------------------------------------
-	@{ Name = 'S'; Group = 'Kopieren'; Type = 'Switch'; Exclusive = 'Subdirs'; Help = 'Kopiert Unterverzeichnisse, aber keine leeren.' }
-	@{ Name = 'E'; Group = 'Kopieren'; Type = 'Switch'; Exclusive = 'Subdirs'; Help = 'Kopiert Unterverzeichnisse einschliesslich leerer. Fuer fast alle Ordnerkopien die richtige Wahl.' }
-	@{ Name = 'MIR'; Group = 'Kopieren'; Type = 'Switch'; Exclusive = 'Subdirs'; Danger = $true; Help = 'Spiegelt die Verzeichnisstruktur (= /E + /PURGE). LOESCHT im Ziel alles, was es in der Quelle nicht (mehr) gibt.' }
-	@{ Name = 'LEV'; Group = 'Kopieren'; Type = 'Int'; Min = 1; Max = 1000; Help = 'Kopiert nur die obersten n Ebenen der Quellstruktur (1 = nur die Quelle selbst).' }
-	@{ Name = 'Z'; Group = 'Kopieren'; Type = 'Switch'; Exclusive = 'Restart'; Help = 'Neustartmodus: abgebrochene Dateien werden an der Abbruchstelle fortgesetzt. Gut fuer instabile Netze, etwas langsamer.' }
-	@{ Name = 'B'; Group = 'Kopieren'; Type = 'Switch'; Exclusive = 'Restart'; Admin = $true; Help = 'Sicherungsmodus: kopiert mit dem Sicherungsrecht und ignoriert damit Datei-ACLs. Braucht Administrator- bzw. Sicherungs-Operator-Rechte.' }
-	@{ Name = 'ZB'; Group = 'Kopieren'; Type = 'Switch'; Exclusive = 'Restart'; Admin = $true; Help = 'Neustartmodus, bei "Zugriff verweigert" automatisch Sicherungsmodus. Braucht fuer den Sicherungsmodus Administratorrechte.' }
-	@{ Name = 'J'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Ungepufferte E/A. Empfohlen fuer sehr grosse Dateien (z.B. SQL-Backups, VHDX), fuer viele kleine Dateien langsamer.' }
-	@{ Name = 'MT'; Group = 'Kopieren'; Type = 'Opt'; ValueKind = 'Int'; Min = 1; Max = 128; Default = '8'; Help = 'Multithread-Kopie mit n Threads (1-128, ohne Wert 8). Deutlich schneller bei vielen Dateien. Nicht mit /IPG oder /EFSRAW kombinierbar.' }
-	@{ Name = 'EFSRAW'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Kopiert EFS-verschluesselte Dateien im RAW-Modus (ohne Entschluesselung).' }
-	@{ Name = 'COMPRESS'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Fordert SMB-Netzwerkkomprimierung an (Windows Server 2022 / Windows 11 und neuer). Lohnt sich bei langsamen Leitungen und gut komprimierbaren Daten.' }
-	@{ Name = 'NOOFFLOAD'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Kopiert ohne den Windows-Copy-Offload-Mechanismus (ODX).' }
-	@{ Name = 'NOCLONE'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Kein Block-Cloning als Optimierung versuchen (ReFS / Dev Drive).' }
-	@{ Name = 'SPARSE'; Group = 'Kopieren'; Type = 'Opt'; ValueKind = 'Enum'; Values = @('Y', 'N'); Default = 'Y'; Help = 'Sparse-Status der Dateien beibehalten (Y) oder nicht (N). Ohne Wert = Y.' }
-	@{ Name = 'CREATE'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Erstellt nur die Verzeichnisstruktur und leere Dateien (Laenge 0).' }
-	@{ Name = 'FAT'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Erstellt Zieldateien nur mit 8.3-FAT-Dateinamen.' }
-	@{ Name = '256'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Schaltet die Unterstuetzung sehr langer Pfade (> 256 Zeichen) ab.' }
-	@{ Name = 'SJ'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Kopiert Verzeichnis-Junctions als Junction statt deren Ziel.' }
-	@{ Name = 'SL'; Group = 'Kopieren'; Type = 'Switch'; Help = 'Kopiert symbolische Links als Link statt deren Ziel.' }
+	@{ Name = 'S'; Group = 'Copy'; Type = 'Switch'; Exclusive = 'Subdirs'; Help = 'Copies subdirectories, but not empty ones.' }
+	@{ Name = 'E'; Group = 'Copy'; Type = 'Switch'; Exclusive = 'Subdirs'; Help = 'Copies subdirectories, including empty ones. The right choice for almost every folder copy.' }
+	@{ Name = 'MIR'; Group = 'Copy'; Type = 'Switch'; Exclusive = 'Subdirs'; Danger = $true; Help = 'Mirrors the directory tree (= /E + /PURGE). DELETES everything in the destination that no longer exists in the source.' }
+	@{ Name = 'LEV'; Group = 'Copy'; Type = 'Int'; Min = 1; Max = 1000; Help = 'Copies only the top n levels of the source tree (1 = the source folder only).' }
+	@{ Name = 'Z'; Group = 'Copy'; Type = 'Switch'; Exclusive = 'Restart'; Help = 'Restartable mode: interrupted files resume where they stopped. Good for unstable networks, somewhat slower.' }
+	@{ Name = 'B'; Group = 'Copy'; Type = 'Switch'; Exclusive = 'Restart'; Admin = $true; Help = 'Backup mode: copies with the backup privilege and so ignores file ACLs. Needs administrator or backup operator rights.' }
+	@{ Name = 'ZB'; Group = 'Copy'; Type = 'Switch'; Exclusive = 'Restart'; Admin = $true; Help = 'Restartable mode, switches to backup mode on "Access denied". Backup mode needs administrator rights.' }
+	@{ Name = 'J'; Group = 'Copy'; Type = 'Switch'; Help = 'Unbuffered I/O. Recommended for very large files (e.g. SQL backups, VHDX), slower for many small files.' }
+	@{ Name = 'MT'; Group = 'Copy'; Type = 'Opt'; ValueKind = 'Int'; Min = 1; Max = 128; Default = '8'; Help = 'Multithreaded copy with n threads (1-128, 8 without a value). Much faster with many files. Cannot be combined with /IPG or /EFSRAW.' }
+	@{ Name = 'EFSRAW'; Group = 'Copy'; Type = 'Switch'; Help = 'Copies EFS-encrypted files in RAW mode (without decrypting them).' }
+	@{ Name = 'COMPRESS'; Group = 'Copy'; Type = 'Switch'; Help = 'Requests SMB network compression (Windows Server 2022 / Windows 11 and later). Worth it on slow links with well-compressible data.' }
+	@{ Name = 'NOOFFLOAD'; Group = 'Copy'; Type = 'Switch'; Help = 'Copies without the Windows copy offload mechanism (ODX).' }
+	@{ Name = 'NOCLONE'; Group = 'Copy'; Type = 'Switch'; Help = 'Does not try block cloning as an optimization (ReFS / Dev Drive).' }
+	@{ Name = 'SPARSE'; Group = 'Copy'; Type = 'Opt'; ValueKind = 'Enum'; Values = @('Y', 'N'); Default = 'Y'; Help = 'Keeps the sparse state of files (Y) or not (N). No value = Y.' }
+	@{ Name = 'CREATE'; Group = 'Copy'; Type = 'Switch'; Help = 'Creates only the directory tree and empty files (length 0).' }
+	@{ Name = 'FAT'; Group = 'Copy'; Type = 'Switch'; Help = 'Creates destination files with 8.3 FAT file names only.' }
+	@{ Name = '256'; Group = 'Copy'; Type = 'Switch'; Help = 'Turns off support for very long paths (> 256 characters).' }
+	@{ Name = 'SJ'; Group = 'Copy'; Type = 'Switch'; Help = 'Copies directory junctions as junctions instead of their targets.' }
+	@{ Name = 'SL'; Group = 'Copy'; Type = 'Switch'; Help = 'Copies symbolic links as links instead of their targets.' }
 
 	# --- Dateiinfos & Attribute -------------------------------------------------------------------
-	@{ Name = 'COPY'; Group = 'Dateiinfos & Attribute'; Type = 'Flags'; Letters = 'DATSOUX'; Exclusive = 'CopyInfo'; Default = 'DAT'; Help = 'Was je Datei kopiert wird: D=Daten, A=Attribute, T=Zeitstempel, S=NTFS-ACLs, O=Besitzer, U=Ueberwachung, X=alternative Datenstroeme ueberspringen. Standard DAT. S/O/U brauchen Administratorrechte.' }
-	@{ Name = 'SEC'; Group = 'Dateiinfos & Attribute'; Type = 'Switch'; Exclusive = 'CopyInfo'; Help = 'Kopiert mit NTFS-Berechtigungen (= /COPY:DATS).' }
-	@{ Name = 'COPYALL'; Group = 'Dateiinfos & Attribute'; Type = 'Switch'; Exclusive = 'CopyInfo'; Admin = $true; Help = 'Kopiert alle Dateiinformationen (= /COPY:DATSOU). Braucht fuer Besitzer und Ueberwachung Administratorrechte.' }
-	@{ Name = 'NOCOPY'; Group = 'Dateiinfos & Attribute'; Type = 'Switch'; Exclusive = 'CopyInfo'; Help = 'Kopiert keine Dateiinformationen - sinnvoll nur zusammen mit /PURGE (Ziel aufraeumen ohne zu kopieren).' }
-	@{ Name = 'DCOPY'; Group = 'Dateiinfos & Attribute'; Type = 'Flags'; Letters = 'DATEX'; Exclusive = 'DirInfo'; Default = 'DA'; Help = 'Was je Verzeichnis kopiert wird: D=Daten, A=Attribute, T=Zeitstempel, E=erweiterte Attribute, X=alternative Datenstroeme ueberspringen. Standard DA. DAT erhaelt auch die Ordner-Zeitstempel.' }
-	@{ Name = 'NODCOPY'; Group = 'Dateiinfos & Attribute'; Type = 'Switch'; Exclusive = 'DirInfo'; Help = 'Kopiert keine Verzeichnisinformationen (Standard waere /DCOPY:DA).' }
-	@{ Name = 'SECFIX'; Group = 'Dateiinfos & Attribute'; Type = 'Switch'; Help = 'Korrigiert die Berechtigungen aller Dateien, auch der uebersprungenen.' }
-	@{ Name = 'TIMFIX'; Group = 'Dateiinfos & Attribute'; Type = 'Switch'; Help = 'Korrigiert die Zeitstempel aller Dateien, auch der uebersprungenen.' }
-	@{ Name = 'A+'; Group = 'Dateiinfos & Attribute'; Type = 'Flags'; Letters = 'RASHCNET'; Help = 'Setzt diese Attribute an den kopierten Dateien: R=Schreibgeschuetzt, A=Archiv, S=System, H=Versteckt, C=Komprimiert, N=Nicht indiziert, E=Verschluesselt, T=Temporaer.' }
-	@{ Name = 'A-'; Group = 'Dateiinfos & Attribute'; Type = 'Flags'; Letters = 'RASHCNETO'; Help = 'Entfernt diese Attribute an den kopierten Dateien (O = Offline). Typisch: A- R, um den Schreibschutz von CD-Kopien zu entfernen.' }
+	@{ Name = 'COPY'; Group = 'File info & attributes'; Type = 'Flags'; Letters = 'DATSOUX'; Exclusive = 'CopyInfo'; Default = 'DAT'; Help = 'What is copied for each file: D=data, A=attributes, T=timestamps, S=NTFS ACLs, O=owner, U=auditing, X=skip alternate data streams. Default DAT. S/O/U need administrator rights.' }
+	@{ Name = 'SEC'; Group = 'File info & attributes'; Type = 'Switch'; Exclusive = 'CopyInfo'; Help = 'Copies with NTFS permissions (= /COPY:DATS).' }
+	@{ Name = 'COPYALL'; Group = 'File info & attributes'; Type = 'Switch'; Exclusive = 'CopyInfo'; Admin = $true; Help = 'Copies all file information (= /COPY:DATSOU). Owner and auditing need administrator rights.' }
+	@{ Name = 'NOCOPY'; Group = 'File info & attributes'; Type = 'Switch'; Exclusive = 'CopyInfo'; Help = 'Copies no file information - only useful together with /PURGE (clean up the destination without copying).' }
+	@{ Name = 'DCOPY'; Group = 'File info & attributes'; Type = 'Flags'; Letters = 'DATEX'; Exclusive = 'DirInfo'; Default = 'DA'; Help = 'What is copied for each directory: D=data, A=attributes, T=timestamps, E=extended attributes, X=skip alternate data streams. Default DA. DAT also keeps the folder timestamps.' }
+	@{ Name = 'NODCOPY'; Group = 'File info & attributes'; Type = 'Switch'; Exclusive = 'DirInfo'; Help = 'Copies no directory information (the default would be /DCOPY:DA).' }
+	@{ Name = 'SECFIX'; Group = 'File info & attributes'; Type = 'Switch'; Help = 'Fixes the security of all files, including skipped ones.' }
+	@{ Name = 'TIMFIX'; Group = 'File info & attributes'; Type = 'Switch'; Help = 'Fixes the timestamps of all files, including skipped ones.' }
+	@{ Name = 'A+'; Group = 'File info & attributes'; Type = 'Flags'; Letters = 'RASHCNET'; Help = 'Sets these attributes on the copied files: R=read-only, A=archive, S=system, H=hidden, C=compressed, N=not content indexed, E=encrypted, T=temporary.' }
+	@{ Name = 'A-'; Group = 'File info & attributes'; Type = 'Flags'; Letters = 'RASHCNETO'; Help = 'Removes these attributes from the copied files (O = offline). Typical: A- R to remove the read-only flag from CD copies.' }
 
 	# --- Loeschen & Verschieben ----------------------------------------------------------------
-	@{ Name = 'PURGE'; Group = 'Loeschen & Verschieben'; Type = 'Switch'; Danger = $true; Help = 'LOESCHT Zieldateien und -verzeichnisse, die es in der Quelle nicht mehr gibt. Mit /E entspricht das /MIR.' }
-	@{ Name = 'MOV'; Group = 'Loeschen & Verschieben'; Type = 'Switch'; Exclusive = 'Move'; Danger = $true; Help = 'Verschiebt Dateien: LOESCHT sie nach erfolgreichem Kopieren in der Quelle. Verzeichnisse bleiben stehen.' }
-	@{ Name = 'MOVE'; Group = 'Loeschen & Verschieben'; Type = 'Switch'; Exclusive = 'Move'; Danger = $true; Help = 'Verschiebt Dateien UND Verzeichnisse: LOESCHT beides nach dem Kopieren in der Quelle.' }
+	@{ Name = 'PURGE'; Group = 'Delete & move'; Type = 'Switch'; Danger = $true; Help = 'DELETES destination files and directories that no longer exist in the source. Together with /E this equals /MIR.' }
+	@{ Name = 'MOV'; Group = 'Delete & move'; Type = 'Switch'; Exclusive = 'Move'; Danger = $true; Help = 'Moves files: DELETES them from the source after a successful copy. Directories stay.' }
+	@{ Name = 'MOVE'; Group = 'Delete & move'; Type = 'Switch'; Exclusive = 'Move'; Danger = $true; Help = 'Moves files AND directories: DELETES both from the source after copying.' }
 
 	# --- Dateiauswahl ---------------------------------------------------------------------------
-	@{ Name = 'XF'; Group = 'Dateiauswahl'; Type = 'List'; Picker = 'Files'; Help = 'Schliesst Dateien aus (Namen, Pfade oder Platzhalter wie *.tmp). Mehrere Eintraege mit ; trennen.' }
-	@{ Name = 'XD'; Group = 'Dateiauswahl'; Type = 'List'; Picker = 'Folders'; Help = 'Schliesst Verzeichnisse aus (Namen oder vollstaendige Pfade, Platzhalter erlaubt). Mehrere Eintraege mit ; trennen.' }
-	@{ Name = 'A'; Group = 'Dateiauswahl'; Type = 'Switch'; Exclusive = 'Archive'; Help = 'Kopiert nur Dateien mit gesetztem Archiv-Attribut.' }
-	@{ Name = 'M'; Group = 'Dateiauswahl'; Type = 'Switch'; Exclusive = 'Archive'; Help = 'Kopiert nur Dateien mit Archiv-Attribut und setzt es danach in der Quelle zurueck (inkrementelle Sicherung).' }
-	@{ Name = 'IA'; Group = 'Dateiauswahl'; Type = 'Flags'; Letters = 'RASHCNETO'; Help = 'Nur Dateien, bei denen mindestens eines dieser Attribute gesetzt ist.' }
-	@{ Name = 'XA'; Group = 'Dateiauswahl'; Type = 'Flags'; Letters = 'RASHCNETO'; Help = 'Schliesst Dateien aus, bei denen eines dieser Attribute gesetzt ist (z.B. SH = System und Versteckt).' }
-	@{ Name = 'XC'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst geaenderte Dateien aus (gleicher Zeitstempel, andere Groesse).' }
-	@{ Name = 'XN'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst neuere Dateien aus: eine Quelldatei, die neuer als die Zieldatei ist, wird NICHT kopiert.' }
-	@{ Name = 'XO'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst aeltere Dateien aus: eine Zieldatei, die neuer ist als die Quelldatei, wird nicht ueberschrieben.' }
-	@{ Name = 'XX'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst zusaetzliche Dateien/Verzeichnisse aus (nur im Ziel vorhanden). Schuetzt sie zusammen mit /MIR oder /PURGE vor dem Loeschen.' }
-	@{ Name = 'XL'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst "einsame" Dateien/Verzeichnisse aus (nur in der Quelle vorhanden) - aktualisiert also nur, was im Ziel schon existiert.' }
-	@{ Name = 'IS'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst identische Dateien ein: kopiert auch Dateien, die im Ziel schon gleich vorhanden sind.' }
-	@{ Name = 'IT'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst "optimierte" Dateien ein (gleiche Daten, abweichende Attribute).' }
-	@{ Name = 'IM'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst Dateien mit abweichender Aenderungszeit (Change Time) ein.' }
-	@{ Name = 'MAX'; Group = 'Dateiauswahl'; Type = 'Bytes'; Help = 'Maximale Dateigroesse in Bytes - groessere Dateien werden ausgeschlossen. robocopy akzeptiert hier KEIN K/M/G.' }
-	@{ Name = 'MIN'; Group = 'Dateiauswahl'; Type = 'Bytes'; Help = 'Minimale Dateigroesse in Bytes - kleinere Dateien werden ausgeschlossen.' }
-	@{ Name = 'MAXAGE'; Group = 'Dateiauswahl'; Type = 'Age'; Help = 'Maximales Dateialter: schliesst Dateien aus, die aelter sind. Zahl < 1900 = Tage, sonst Datum JJJJMMTT.' }
-	@{ Name = 'MINAGE'; Group = 'Dateiauswahl'; Type = 'Age'; Help = 'Minimales Dateialter: schliesst Dateien aus, die neuer sind. Zahl < 1900 = Tage, sonst Datum JJJJMMTT.' }
-	@{ Name = 'MAXLAD'; Group = 'Dateiauswahl'; Type = 'Age'; Help = 'Maximales Datum des letzten Zugriffs: schliesst Dateien aus, die seit n nicht benutzt wurden.' }
-	@{ Name = 'MINLAD'; Group = 'Dateiauswahl'; Type = 'Age'; Help = 'Minimales Datum des letzten Zugriffs: schliesst Dateien aus, die seit n benutzt wurden.' }
-	@{ Name = 'FFT'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'FAT-Zeitstempel annehmen (2 Sekunden Genauigkeit). Noetig fuer NAS / Linux-Freigaben, sonst wird jedes Mal alles neu kopiert.' }
-	@{ Name = 'DST'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Gleicht Zeitunterschiede von genau einer Stunde (Sommerzeit) aus.' }
-	@{ Name = 'XJ'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst Links und Junctions aus (Dateien und Verzeichnisse). Verhindert Endlosschleifen z.B. bei Benutzerprofilen.' }
-	@{ Name = 'XJD'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst symbolische Links und Junctions fuer Verzeichnisse aus.' }
-	@{ Name = 'XJF'; Group = 'Dateiauswahl'; Type = 'Switch'; Help = 'Schliesst symbolische Links fuer Dateien aus.' }
+	@{ Name = 'XF'; Group = 'File selection'; Type = 'List'; Picker = 'Files'; Help = 'Excludes files (names, paths or wildcards such as *.tmp). Separate several entries with ;.' }
+	@{ Name = 'XD'; Group = 'File selection'; Type = 'List'; Picker = 'Folders'; Help = 'Excludes directories (names or full paths, wildcards allowed). Separate several entries with ;.' }
+	@{ Name = 'A'; Group = 'File selection'; Type = 'Switch'; Exclusive = 'Archive'; Help = 'Copies only files with the archive attribute set.' }
+	@{ Name = 'M'; Group = 'File selection'; Type = 'Switch'; Exclusive = 'Archive'; Help = 'Copies only files with the archive attribute set and then clears it in the source (incremental backup).' }
+	@{ Name = 'IA'; Group = 'File selection'; Type = 'Flags'; Letters = 'RASHCNETO'; Help = 'Includes only files that have at least one of these attributes set.' }
+	@{ Name = 'XA'; Group = 'File selection'; Type = 'Flags'; Letters = 'RASHCNETO'; Help = 'Excludes files that have any of these attributes set (e.g. SH = system and hidden).' }
+	@{ Name = 'XC'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes changed files (same timestamp, different size).' }
+	@{ Name = 'XN'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes newer files: a source file that is newer than the destination file is NOT copied.' }
+	@{ Name = 'XO'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes older files: a destination file that is newer than the source file is not overwritten.' }
+	@{ Name = 'XX'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes extra files/directories (present only in the destination). Together with /MIR or /PURGE this protects them from deletion.' }
+	@{ Name = 'XL'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes "lonely" files/directories (present only in the source) - so only what already exists in the destination is updated.' }
+	@{ Name = 'IS'; Group = 'File selection'; Type = 'Switch'; Help = 'Includes same files: also copies files that already exist unchanged in the destination.' }
+	@{ Name = 'IT'; Group = 'File selection'; Type = 'Switch'; Help = 'Includes "tweaked" files (same data, different attributes).' }
+	@{ Name = 'IM'; Group = 'File selection'; Type = 'Switch'; Help = 'Includes files with a different change time.' }
+	@{ Name = 'MAX'; Group = 'File selection'; Type = 'Bytes'; Help = 'Maximum file size in bytes - larger files are excluded. robocopy does NOT accept K/M/G here.' }
+	@{ Name = 'MIN'; Group = 'File selection'; Type = 'Bytes'; Help = 'Minimum file size in bytes - smaller files are excluded.' }
+	@{ Name = 'MAXAGE'; Group = 'File selection'; Type = 'Age'; Help = 'Maximum file age: excludes files that are older. Number < 1900 = days, otherwise a date YYYYMMDD.' }
+	@{ Name = 'MINAGE'; Group = 'File selection'; Type = 'Age'; Help = 'Minimum file age: excludes files that are newer. Number < 1900 = days, otherwise a date YYYYMMDD.' }
+	@{ Name = 'MAXLAD'; Group = 'File selection'; Type = 'Age'; Help = 'Maximum last access date: excludes files not used since n.' }
+	@{ Name = 'MINLAD'; Group = 'File selection'; Type = 'Age'; Help = 'Minimum last access date: excludes files used since n.' }
+	@{ Name = 'FFT'; Group = 'File selection'; Type = 'Switch'; Help = 'Assumes FAT file times (2-second precision). Needed for NAS / Linux shares, otherwise everything is copied again every time.' }
+	@{ Name = 'DST'; Group = 'File selection'; Type = 'Switch'; Help = 'Compensates for time differences of exactly one hour (daylight saving time).' }
+	@{ Name = 'XJ'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes links and junctions (files and directories). Prevents endless loops, e.g. in user profiles.' }
+	@{ Name = 'XJD'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes symbolic links and junctions for directories.' }
+	@{ Name = 'XJF'; Group = 'File selection'; Type = 'Switch'; Help = 'Excludes symbolic links for files.' }
 
 	# --- Wiederholung -----------------------------------------------------------------------------
-	@{ Name = 'R'; Group = 'Wiederholung'; Type = 'Int'; Min = 0; Max = 1000000; Default = '1000000'; Help = 'Wiederholungen bei Fehlern. Der Standard 1 Million laesst einen Job bei einer gesperrten Datei praktisch ewig haengen - fast immer explizit setzen (z.B. 3).' }
-	@{ Name = 'W'; Group = 'Wiederholung'; Type = 'Int'; Min = 0; Max = 86400; Default = '30'; Help = 'Wartezeit in Sekunden zwischen den Wiederholungen. Standard 30.' }
-	@{ Name = 'REG'; Group = 'Wiederholung'; Type = 'Switch'; Help = 'Speichert /R und /W als Standard in der Registrierung (HKCU) - wirkt danach auf alle robocopy-Aufrufe dieses Benutzers.' }
-	@{ Name = 'TBD'; Group = 'Wiederholung'; Type = 'Switch'; Help = 'Wartet, bis Freigabenamen definiert sind (Wiederholung bei Fehler 67).' }
-	@{ Name = 'LFSM'; Group = 'Wiederholung'; Type = 'Opt'; ValueKind = 'Size'; Help = 'Modus "wenig freier Speicherplatz": robocopy pausiert, wenn eine Kopie den freien Platz im Ziel unter die Untergrenze druecken wuerde. Optional Untergrenze n[K|M|G], ohne Wert 10 % des Volumes.' }
+	@{ Name = 'R'; Group = 'Retry'; Type = 'Int'; Min = 0; Max = 1000000; Default = '1000000'; Help = 'Number of retries on failure. The default of 1 million lets a job hang practically forever on a locked file - almost always set it explicitly (e.g. 3).' }
+	@{ Name = 'W'; Group = 'Retry'; Type = 'Int'; Min = 0; Max = 86400; Default = '30'; Help = 'Wait time in seconds between retries. Default 30.' }
+	@{ Name = 'REG'; Group = 'Retry'; Type = 'Switch'; Help = 'Saves /R and /W as the default in the registry (HKCU) - from then on it applies to every robocopy call of this user.' }
+	@{ Name = 'TBD'; Group = 'Retry'; Type = 'Switch'; Help = 'Waits for share names to be defined (retry on error 67).' }
+	@{ Name = 'LFSM'; Group = 'Retry'; Type = 'Opt'; ValueKind = 'Size'; Help = 'Low free space mode: robocopy pauses when a copy would push the free space on the destination below the floor. Optional floor n[K|M|G], without a value 10 % of the volume.' }
 
 	# --- Drosselung & Zeitplan -------------------------------------------------------------------
-	@{ Name = 'IPG'; Group = 'Drosselung & Zeitplan'; Type = 'Int'; Min = 1; Max = 60000; Help = 'Pause in Millisekunden zwischen Paketen (64 KB), um Bandbreite auf langsamen Leitungen freizugeben. Nicht mit /MT kombinierbar.' }
-	@{ Name = 'IoMaxSize'; Group = 'Drosselung & Zeitplan'; Type = 'Size'; Help = 'Maximale E/A-Groesse je Lese-/Schreibzyklus in n[K|M|G] Bytes.' }
-	@{ Name = 'IoRate'; Group = 'Drosselung & Zeitplan'; Type = 'Size'; Help = 'Angestrebte E/A-Rate in n[K|M|G] Bytes pro Sekunde (z.B. 50M) - begrenzt die Last auf Quelle und Ziel.' }
-	@{ Name = 'Threshold'; Group = 'Drosselung & Zeitplan'; Type = 'Size'; Help = 'Dateigroesse in n[K|M|G] Bytes, ab der die Drosselung (/IoRate, /IoMaxSize) greift.' }
-	@{ Name = 'RH'; Group = 'Drosselung & Zeitplan'; Type = 'Hours'; Help = 'Ausfuehrungszeiten hhmm-hhmm: neue Kopien starten nur in diesem Fenster (z.B. 2200-0600), sonst wartet robocopy.' }
-	@{ Name = 'PF'; Group = 'Drosselung & Zeitplan'; Type = 'Switch'; Help = 'Prueft die Ausfuehrungszeiten (/RH) je Datei statt je Durchlauf.' }
-	@{ Name = 'MON'; Group = 'Drosselung & Zeitplan'; Type = 'Int'; Min = 1; Max = 1000000; Help = 'Ueberwacht die Quelle und laeuft erneut, sobald mehr als n Aenderungen erkannt werden. robocopy endet dann NICHT von selbst.' }
-	@{ Name = 'MOT'; Group = 'Drosselung & Zeitplan'; Type = 'Int'; Min = 1; Max = 100000; Help = 'Ueberwacht die Quelle und laeuft nach m Minuten erneut, wenn sich etwas geaendert hat. robocopy endet dann NICHT von selbst.' }
+	@{ Name = 'IPG'; Group = 'Throttling & schedule'; Type = 'Int'; Min = 1; Max = 60000; Help = 'Gap in milliseconds between packets (64 KB) to free bandwidth on slow links. Cannot be combined with /MT.' }
+	@{ Name = 'IoMaxSize'; Group = 'Throttling & schedule'; Type = 'Size'; Help = 'Maximum I/O size per read/write cycle in n[K|M|G] bytes.' }
+	@{ Name = 'IoRate'; Group = 'Throttling & schedule'; Type = 'Size'; Help = 'Requested I/O rate in n[K|M|G] bytes per second (e.g. 50M) - limits the load on source and destination.' }
+	@{ Name = 'Threshold'; Group = 'Throttling & schedule'; Type = 'Size'; Help = 'File size in n[K|M|G] bytes from which throttling (/IoRate, /IoMaxSize) applies.' }
+	@{ Name = 'RH'; Group = 'Throttling & schedule'; Type = 'Hours'; Help = 'Run hours hhmm-hhmm: new copies start only within this window (e.g. 2200-0600), otherwise robocopy waits.' }
+	@{ Name = 'PF'; Group = 'Throttling & schedule'; Type = 'Switch'; Help = 'Checks the run hours (/RH) per file instead of per pass.' }
+	@{ Name = 'MON'; Group = 'Throttling & schedule'; Type = 'Int'; Min = 1; Max = 1000000; Help = 'Monitors the source and runs again as soon as more than n changes are detected. robocopy then does NOT end by itself.' }
+	@{ Name = 'MOT'; Group = 'Throttling & schedule'; Type = 'Int'; Min = 1; Max = 100000; Help = 'Monitors the source and runs again after m minutes if something changed. robocopy then does NOT end by itself.' }
 
 	# --- Protokoll -------------------------------------------------------------------------------
-	@{ Name = 'L'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Nur auflisten: es wird nichts kopiert, geloescht oder mit Zeitstempel versehen. Ideal als Trockenlauf.' }
-	@{ Name = 'LOG'; Group = 'Protokoll'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Schreibt die Ausgabe in eine Protokolldatei (ueberschreibt sie). Ohne /TEE erscheint dann nichts mehr in der Konsole.' }
-	@{ Name = 'LOG+'; Group = 'Protokoll'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Haengt die Ausgabe an eine vorhandene Protokolldatei an.' }
-	@{ Name = 'UNILOG'; Group = 'Protokoll'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Protokolldatei als Unicode (ueberschreibt sie). Noetig, wenn Dateinamen Zeichen ausserhalb der Codepage enthalten.' }
-	@{ Name = 'UNILOG+'; Group = 'Protokoll'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Haengt als Unicode an eine vorhandene Protokolldatei an.' }
-	@{ Name = 'TEE'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Ausgabe zusaetzlich zur Protokolldatei auch in der Konsole.' }
-	@{ Name = 'NP'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Kein Fortschritt in Prozent. Fuer Protokolldateien fast immer sinnvoll, sonst stehen dort tausende Prozentangaben.' }
-	@{ Name = 'ETA'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Zeigt die voraussichtliche Ankunftszeit der kopierten Dateien.' }
-	@{ Name = 'X'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Meldet alle zusaetzlichen Dateien (nur im Ziel), nicht nur die ausgewaehlten.' }
-	@{ Name = 'V'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Ausfuehrliche Ausgabe, auch uebersprungene Dateien.' }
-	@{ Name = 'TS'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Gibt die Zeitstempel der Quelldateien aus.' }
-	@{ Name = 'FP'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Gibt den vollstaendigen Pfad der Dateien aus.' }
-	@{ Name = 'BYTES'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Groessen in Bytes statt k/m/g.' }
-	@{ Name = 'NS'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Keine Dateigroessen protokollieren.' }
-	@{ Name = 'NC'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Keine Dateiklassen (Neue Datei, Aelter, ...) protokollieren.' }
-	@{ Name = 'NFL'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Keine Dateiliste - Dateinamen werden nicht protokolliert.' }
-	@{ Name = 'NDL'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Keine Verzeichnisliste - Verzeichnisnamen werden nicht protokolliert.' }
-	@{ Name = 'NJH'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Kein Auftragskopf.' }
-	@{ Name = 'NJS'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Keine Auftragszusammenfassung (Statistik am Ende).' }
-	@{ Name = 'UNICODE'; Group = 'Protokoll'; Type = 'Switch'; Help = 'Gibt den Status als Unicode aus.' }
+	@{ Name = 'L'; Group = 'Logging'; Type = 'Switch'; Help = 'List only: nothing is copied, deleted or timestamped. Ideal as a dry run.' }
+	@{ Name = 'LOG'; Group = 'Logging'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Writes the output to a log file (overwrites it). Without /TEE nothing appears in the console any more.' }
+	@{ Name = 'LOG+'; Group = 'Logging'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Appends the output to an existing log file.' }
+	@{ Name = 'UNILOG'; Group = 'Logging'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Log file as Unicode (overwrites it). Needed when file names contain characters outside the code page.' }
+	@{ Name = 'UNILOG+'; Group = 'Logging'; Type = 'Path'; Picker = 'SaveLog'; Exclusive = 'Log'; Help = 'Appends as Unicode to an existing log file.' }
+	@{ Name = 'TEE'; Group = 'Logging'; Type = 'Switch'; Help = 'Writes the output to the console as well as to the log file.' }
+	@{ Name = 'NP'; Group = 'Logging'; Type = 'Switch'; Help = 'No progress percentage. Almost always sensible for log files, otherwise they fill up with thousands of percentages.' }
+	@{ Name = 'ETA'; Group = 'Logging'; Type = 'Switch'; Help = 'Shows the estimated time of arrival of copied files.' }
+	@{ Name = 'X'; Group = 'Logging'; Type = 'Switch'; Help = 'Reports all extra files (destination only), not just the selected ones.' }
+	@{ Name = 'V'; Group = 'Logging'; Type = 'Switch'; Help = 'Verbose output, including skipped files.' }
+	@{ Name = 'TS'; Group = 'Logging'; Type = 'Switch'; Help = 'Includes source file timestamps in the output.' }
+	@{ Name = 'FP'; Group = 'Logging'; Type = 'Switch'; Help = 'Includes the full path of files in the output.' }
+	@{ Name = 'BYTES'; Group = 'Logging'; Type = 'Switch'; Help = 'Sizes in bytes instead of k/m/g.' }
+	@{ Name = 'NS'; Group = 'Logging'; Type = 'Switch'; Help = 'Does not log file sizes.' }
+	@{ Name = 'NC'; Group = 'Logging'; Type = 'Switch'; Help = 'Does not log file classes (New File, Older, ...).' }
+	@{ Name = 'NFL'; Group = 'Logging'; Type = 'Switch'; Help = 'No file list - file names are not logged.' }
+	@{ Name = 'NDL'; Group = 'Logging'; Type = 'Switch'; Help = 'No directory list - directory names are not logged.' }
+	@{ Name = 'NJH'; Group = 'Logging'; Type = 'Switch'; Help = 'No job header.' }
+	@{ Name = 'NJS'; Group = 'Logging'; Type = 'Switch'; Help = 'No job summary (statistics at the end).' }
+	@{ Name = 'UNICODE'; Group = 'Logging'; Type = 'Switch'; Help = 'Outputs the status as Unicode.' }
 
 	# --- Auftragsdatei ---------------------------------------------------------------------------
-	@{ Name = 'JOB'; Group = 'Auftragsdatei'; Type = 'Path'; Picker = 'OpenJob'; Help = 'Liest weitere Parameter aus einer robocopy-Auftragsdatei (.RCJ).' }
-	@{ Name = 'SAVE'; Group = 'Auftragsdatei'; Type = 'Path'; Picker = 'SaveJob'; Help = 'Speichert die Parameter in eine Auftragsdatei (.RCJ). Hinweis: robocopy speichert dabei z.B. /MT, /IoRate und /LFSM nicht mit.' }
-	@{ Name = 'QUIT'; Group = 'Auftragsdatei'; Type = 'Switch'; Help = 'Beendet robocopy nach dem Auswerten der Befehlszeile (nur Parameter anzeigen, z.B. zusammen mit /SAVE).' }
-	@{ Name = 'NOSD'; Group = 'Auftragsdatei'; Type = 'Switch'; Help = 'Kein Quellverzeichnis angegeben (kommt aus der Auftragsdatei).' }
-	@{ Name = 'NODD'; Group = 'Auftragsdatei'; Type = 'Switch'; Help = 'Kein Zielverzeichnis angegeben (kommt aus der Auftragsdatei).' }
+	@{ Name = 'JOB'; Group = 'Job file'; Type = 'Path'; Picker = 'OpenJob'; Help = 'Reads further parameters from a robocopy job file (.RCJ).' }
+	@{ Name = 'SAVE'; Group = 'Job file'; Type = 'Path'; Picker = 'SaveJob'; Help = 'Saves the parameters to a job file (.RCJ). Note: robocopy does not save /MT, /IoRate and /LFSM, among others.' }
+	@{ Name = 'QUIT'; Group = 'Job file'; Type = 'Switch'; Help = 'Quits robocopy after processing the command line (only shows the parameters, e.g. together with /SAVE).' }
+	@{ Name = 'NOSD'; Group = 'Job file'; Type = 'Switch'; Help = 'No source directory given (it comes from the job file).' }
+	@{ Name = 'NODD'; Group = 'Job file'; Type = 'Switch'; Help = 'No destination directory given (it comes from the job file).' }
 )
 
 function Get-srgParameterDefinition {
@@ -147,9 +147,9 @@ function Get-srgParameterLookup {
 # robocopy-Exitcode ist eine Bitmaske. Bewusst eine Liste von Hashtables: ein [ordered]-Dictionary mit
 # int-Schluesseln wuerde bei $d[1] nach POSITION indizieren, verschachtelte Arrays rollt PowerShell aus.
 $script:srgExitBits = @(
-	@{ Bit = 1; Text = 'Dateien kopiert' }
-	@{ Bit = 2; Text = 'zusaetzliche Dateien/Verzeichnisse im Ziel' }
-	@{ Bit = 4; Text = 'abweichende Dateien/Verzeichnisse (Mismatch)' }
-	@{ Bit = 8; Text = 'einige Dateien/Verzeichnisse konnten NICHT kopiert werden' }
-	@{ Bit = 16; Text = 'schwerer Fehler - robocopy hat nichts kopiert (Parameter, Zugriff, Pfad)' }
+	@{ Bit = 1; Text = 'files copied' }
+	@{ Bit = 2; Text = 'extra files/directories in the destination' }
+	@{ Bit = 4; Text = 'mismatched files/directories' }
+	@{ Bit = 8; Text = 'some files/directories could NOT be copied' }
+	@{ Bit = 16; Text = 'fatal error - robocopy copied nothing (parameters, access, path)' }
 )

@@ -9,7 +9,7 @@ live for the mistakes that make robocopy fail or delete more than intended. Then
 there, first as a dry run with `/L`, with a live log, progress and a plain-language exit code.
 
 No dependencies: only `robocopy.exe`, which ships with every Windows. Works in Windows
-PowerShell 5.1 and PowerShell 7. The user interface is German.
+PowerShell 5.1 and PowerShell 7. The user interface is English (en-US); the handbook is German.
 
 ![sqmRobocopyGui GUI](docs/sqmRobocopyGui-gui.png)
 
@@ -94,7 +94,8 @@ invalid parameter.
 The test lets robocopy itself parse every option (`/QUIT`), runs the generated command line,
 batch file and PowerShell script against a temporary folder with spaces, an umlaut and `%` in
 its name, round-trips `.RCJ` files written by robocopy, and drives the GUI including dry run,
-real run and cancel. Passes in PowerShell 5.1 and 7.
+real run and cancel. It also checks that every text in the window, the option help, the
+validation messages and the generated scripts is English. Passes in PowerShell 5.1 and 7.
 
 ## License
 

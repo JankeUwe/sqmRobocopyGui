@@ -36,17 +36,17 @@ function Save-srgConfig {
 # ===========================================================================================
 function Get-srgPreset {
 	[ordered]@{
-		'Ordner kopieren (mit Unterordnern)'          = @{ E = $true; DCOPY = 'DAT'; MT = $true; R = '3'; W = '5' }
-		'Spiegeln /MIR (Ziel = Abbild der Quelle)'    = @{ MIR = $true; DCOPY = 'DAT'; MT = $true; R = '3'; W = '5'; XJ = $true }
-		'Nur Neues ergaenzen (nichts ueberschreiben)' = @{ E = $true; XO = $true; XC = $true; XN = $true; R = '3'; W = '5' }
-		'Verschieben (Dateien und Ordner)'            = @{ MOVE = $true; E = $true; R = '3'; W = '5' }
-		'Server-Migration mit Rechten (Admin)'        = @{ MIR = $true; COPYALL = $true; DCOPY = 'DAT'; ZB = $true; MT = '32'; XJ = $true; R = '1'; W = '1'; NP = $true }
-		'NAS / Linux-Freigabe'                        = @{ E = $true; FFT = $true; DST = $true; Z = $true; XJ = $true; R = '3'; W = '10' }
-		'Grosse Dateien (VHDX, ISO, Backups)'         = @{ E = $true; J = $true; R = '3'; W = '10' }
-		'SQL-Backups verteilen (*.bak, *.trn)'        = @{ Files = @('*.bak', '*.trn'); S = $true; J = $true; XO = $true; R = '3'; W = '10' }
-		'Langsame WAN-Leitung'                        = @{ E = $true; Z = $true; COMPRESS = $true; MT = '4'; R = '10'; W = '30' }
-		'Nur Ordnerstruktur (ohne Dateien)'           = @{ E = $true; XF = @('*'); R = '1'; W = '1' }
-		'Trockenlauf: nur auflisten'                  = @{ E = $true; L = $true; R = '1'; W = '1' }
+		'Copy folder (with subfolders)'               = @{ E = $true; DCOPY = 'DAT'; MT = $true; R = '3'; W = '5' }
+		'Mirror /MIR (destination = copy of source)'  = @{ MIR = $true; DCOPY = 'DAT'; MT = $true; R = '3'; W = '5'; XJ = $true }
+		'Add new files only (overwrite nothing)'      = @{ E = $true; XO = $true; XC = $true; XN = $true; R = '3'; W = '5' }
+		'Move (files and folders)'                    = @{ MOVE = $true; E = $true; R = '3'; W = '5' }
+		'Server migration with permissions (admin)'   = @{ MIR = $true; COPYALL = $true; DCOPY = 'DAT'; ZB = $true; MT = '32'; XJ = $true; R = '1'; W = '1'; NP = $true }
+		'NAS / Linux share'                           = @{ E = $true; FFT = $true; DST = $true; Z = $true; XJ = $true; R = '3'; W = '10' }
+		'Large files (VHDX, ISO, backups)'            = @{ E = $true; J = $true; R = '3'; W = '10' }
+		'Distribute SQL backups (*.bak, *.trn)'       = @{ Files = @('*.bak', '*.trn'); S = $true; J = $true; XO = $true; R = '3'; W = '10' }
+		'Slow WAN link'                               = @{ E = $true; Z = $true; COMPRESS = $true; MT = '4'; R = '10'; W = '30' }
+		'Folder structure only (no files)'            = @{ E = $true; XF = @('*'); R = '1'; W = '1' }
+		'Dry run: list only'                          = @{ E = $true; L = $true; R = '1'; W = '1' }
 	}
 }
 
@@ -96,7 +96,7 @@ function New-srgField {
 	$Table.RowCount++
 	[void]$Table.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('AutoSize')))
 	$tipText = $Def.Help
-	if ($null -ne $Def.Default) { $tipText += "`r`nStandard: $($Def.Default)" }
+	if ($null -ne $Def.Default) { $tipText += "`r`nDefault: $($Def.Default)" }
 
 	$help = New-Object System.Windows.Forms.Label
 	$help.Text = Get-srgShortHelp $Def.Help
@@ -159,7 +159,7 @@ function New-srgField {
 			if ($Def.ValueKind -eq 'Enum') {
 				$c = New-Object System.Windows.Forms.ComboBox
 				$c.DropDownStyle = 'DropDownList'; $c.Width = 120
-				[void]$c.Items.Add("(Standard $($Def.Default))")
+				[void]$c.Items.Add("(default $($Def.Default))")
 				foreach ($v in $Def.Values) { [void]$c.Items.Add($v) }
 				$c.SelectedIndex = 0
 				$c.Add_SelectedIndexChanged({ Invoke-srgFieldChanged $this.Tag })
@@ -187,7 +187,7 @@ function New-srgField {
 				$b.Height = 24; $b.Tag = $Def.Name
 				$b.Margin = New-Object System.Windows.Forms.Padding(2, 2, 0, 2)
 				$b.Add_Click({ Show-srgFieldPicker $this.Tag })
-				$Tip.SetToolTip($b, $(switch ($Def.Picker) { 'Files' { 'Dateien auswaehlen und anhaengen' } 'Folders' { 'Verzeichnisse auswaehlen und anhaengen (Mehrfachauswahl)' } default { 'Datei auswaehlen' } }))
+				$Tip.SetToolTip($b, $(switch ($Def.Picker) { 'Files' { 'Select files and append them' } 'Folders' { 'Select directories and append them (multi-select)' } default { 'Select a file' } }))
 				$pnl.Controls.Add($t, 0, 0); $pnl.Controls.Add($b, 1, 0)
 				$f.Button = $b
 				$ctl = $pnl
@@ -226,11 +226,11 @@ function New-srgField {
 
 function Get-srgLetterHelp([string]$Name, [string]$Letter) {
 	$m = if ($Name -eq 'COPY') {
-		@{ D = 'Daten'; A = 'Attribute'; T = 'Zeitstempel'; S = 'Sicherheit (NTFS-ACLs)'; O = 'Besitzer'; U = 'Ueberwachung (Auditing)'; X = 'alternative Datenstroeme ueberspringen' }
+		@{ D = 'data'; A = 'attributes'; T = 'timestamps'; S = 'security (NTFS ACLs)'; O = 'owner'; U = 'auditing'; X = 'skip alternate data streams' }
 	} elseif ($Name -eq 'DCOPY') {
-		@{ D = 'Daten'; A = 'Attribute'; T = 'Zeitstempel'; E = 'erweiterte Attribute (EAs)'; X = 'alternative Datenstroeme ueberspringen' }
+		@{ D = 'data'; A = 'attributes'; T = 'timestamps'; E = 'extended attributes (EAs)'; X = 'skip alternate data streams' }
 	} else {
-		@{ R = 'Schreibgeschuetzt'; A = 'Archiv'; S = 'System'; H = 'Versteckt'; C = 'Komprimiert'; N = 'Nicht indiziert'; E = 'Verschluesselt'; T = 'Temporaer'; O = 'Offline' }
+		@{ R = 'read-only'; A = 'archive'; S = 'system'; H = 'hidden'; C = 'compressed'; N = 'not content indexed'; E = 'encrypted'; T = 'temporary'; O = 'offline' }
 	}
 	"$Letter = $($m[$Letter])"
 }
@@ -250,7 +250,7 @@ function New-srgMainForm {
 	$ui.IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 	$form = New-Object System.Windows.Forms.Form
-	$form.Text = "sqmRobocopyGui $script:srgModuleVersion - robocopy zusammenklicken und ausfuehren" + $(if ($ui.IsAdmin) { '  [Administrator]' } else { '' })
+	$form.Text = "sqmRobocopyGui $script:srgModuleVersion - build and run robocopy commands" + $(if ($ui.IsAdmin) { '  [Administrator]' } else { '' })
 	$form.Size = New-Object System.Drawing.Size(1440, 940)
 	$form.MinimumSize = New-Object System.Drawing.Size(1150, 720)
 	$form.StartPosition = 'CenterScreen'
@@ -269,18 +269,18 @@ function New-srgMainForm {
 
 	# --- Quelle / Ziel / Dateien ------------------------------------------------------------
 	$gPath = New-Object System.Windows.Forms.GroupBox
-	$gPath.Text = 'Quelle und Ziel  (Ordner auch per Drag && Drop aus dem Explorer)'
+	$gPath.Text = 'Source and destination  (drag && drop folders from Explorer)'
 	$gPath.Dock = 'Fill'
 	$tPath = New-Object System.Windows.Forms.TableLayoutPanel
 	$tPath.Dock = 'Fill'; $tPath.ColumnCount = 6; $tPath.RowCount = 3
-	foreach ($cs in @(@('Absolute', 70), @('Percent', 100), @('Absolute', 96), @('Absolute', 84), @('Absolute', 96), @('Absolute', 230))) {
+	foreach ($cs in @(@('Absolute', 86), @('Percent', 100), @('Absolute', 96), @('Absolute', 84), @('Absolute', 96), @('Absolute', 230))) {
 		[void]$tPath.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle($cs[0], $cs[1])))
 	}
 	foreach ($i in 0..2) { [void]$tPath.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('Absolute', 32))) }
 
 	foreach ($k in 'Source', 'Destination') {
 		$r = if ($k -eq 'Source') { 0 } else { 1 }
-		$lbl = New-srgLabel $(if ($k -eq 'Source') { 'Quelle:' } else { 'Ziel:' })
+		$lbl = New-srgLabel $(if ($k -eq 'Source') { 'Source:' } else { 'Destination:' })
 		$cmb = New-Object System.Windows.Forms.ComboBox
 		$cmb.Dock = 'Fill'; $cmb.Tag = $k; $cmb.AllowDrop = $true
 		$cmb.Margin = New-Object System.Windows.Forms.Padding(3, 4, 3, 3)
@@ -290,11 +290,11 @@ function New-srgMainForm {
 		$cmb.Add_SelectedIndexChanged({ Update-srgPathState $this.Tag })
 		$cmb.Add_DragEnter({ param($s, $e) Invoke-srgDragEnter $e })
 		$cmb.Add_DragDrop({ param($s, $e) Invoke-srgDrop $s.Tag $e })
-		$bPick = New-srgButton 'Ordner...' 90; $bPick.Tag = $k
+		$bPick = New-srgButton 'Folder...' 90; $bPick.Tag = $k
 		$bPick.Add_Click({ Show-srgDirPicker $this.Tag })
-		$bOpen = New-srgButton 'Oeffnen' 78; $bOpen.Tag = $k
+		$bOpen = New-srgButton 'Open' 78; $bOpen.Tag = $k
 		$bOpen.Add_Click({ Open-srgExplorer $this.Tag })
-		$tip.SetToolTip($bOpen, 'Im Explorer oeffnen')
+		$tip.SetToolTip($bOpen, 'Open in Explorer')
 		$state = New-srgLabel ''
 		$state.AutoEllipsis = $true
 		foreach ($c in $bPick, $bOpen) { $c.Margin = New-Object System.Windows.Forms.Padding(3, 3, 3, 2) }
@@ -304,9 +304,9 @@ function New-srgMainForm {
 		$ui[$k] = $cmb
 		$ui["${k}State"] = $state
 	}
-	$ui.Swap = New-srgButton 'Tauschen' 90
+	$ui.Swap = New-srgButton 'Swap' 90
 	$ui.Swap.Margin = New-Object System.Windows.Forms.Padding(3, 3, 3, 2)
-	$tip.SetToolTip($ui.Swap, 'Quelle und Ziel vertauschen')
+	$tip.SetToolTip($ui.Swap, 'Swap source and destination')
 	$ui.Swap.Add_Click({
 			$s = $script:srgUi.Source.Text
 			$script:srgUi.Source.Text = $script:srgUi.Destination.Text
@@ -322,14 +322,14 @@ function New-srgMainForm {
 	$ui.Files.AllowDrop = $true
 	$ui.Files.Add_DragEnter({ param($s, $e) Invoke-srgDragEnter $e })
 	$ui.Files.Add_DragDrop({ param($s, $e) Invoke-srgDrop 'Files' $e })
-	$tip.SetToolTip($ui.Files, 'Zu kopierende Dateien: Namen oder Platzhalter, mehrere mit ; trennen. Leer = alle (*.*).')
-	$ui.FilesPick = New-srgButton 'Dateien...' 90
+	$tip.SetToolTip($ui.Files, 'Files to copy: names or wildcards, separate several with ;. Empty = all (*.*).')
+	$ui.FilesPick = New-srgButton 'Files...' 90
 	$ui.FilesPick.Margin = New-Object System.Windows.Forms.Padding(3, 3, 3, 2)
 	$ui.FilesPick.Add_Click({ Show-srgFilesPicker })
-	$ui.FilesClear = New-srgButton 'Alle (*.*)' 78
+	$ui.FilesClear = New-srgButton 'All (*.*)' 78
 	$ui.FilesClear.Margin = New-Object System.Windows.Forms.Padding(3, 3, 3, 2)
 	$ui.FilesClear.Add_Click({ $script:srgUi.Files.Text = '' })
-	$tPath.Controls.Add((New-srgLabel 'Dateien:'), 0, 2); $tPath.Controls.Add($ui.Files, 1, 2)
+	$tPath.Controls.Add((New-srgLabel 'Files:'), 0, 2); $tPath.Controls.Add($ui.Files, 1, 2)
 	$tPath.Controls.Add($ui.FilesPick, 2, 2); $tPath.Controls.Add($ui.FilesClear, 3, 2)
 	$gPath.Controls.Add($tPath)
 	$root.Controls.Add($gPath, 0, 0)
@@ -340,25 +340,25 @@ function New-srgMainForm {
 	$fBar.WrapContents = $false
 	$ui.Preset = New-Object System.Windows.Forms.ComboBox; $ui.Preset.DropDownStyle = 'DropDownList'; $ui.Preset.Width = 290
 	$ui.Preset.MaxDropDownItems = 15
-	[void]$ui.Preset.Items.Add('-- Vorlage waehlen --')
+	[void]$ui.Preset.Items.Add('-- Select a preset --')
 	foreach ($k in (Get-srgPreset).Keys) { [void]$ui.Preset.Items.Add($k) }
 	$ui.Preset.SelectedIndex = 0
 	$ui.Preset.Margin = New-Object System.Windows.Forms.Padding(3, 8, 3, 3)
-	$ui.Import = New-srgButton 'Befehl importieren...' 140
-	$tip.SetToolTip($ui.Import, 'Vorhandene robocopy-Zeile (cmd, Batch oder PowerShell) einfuegen und in die Felder uebernehmen.')
-	$ui.ImportJob = New-srgButton 'RCJ oeffnen...' 100
-	$tip.SetToolTip($ui.ImportJob, 'robocopy-Auftragsdatei (.RCJ, erzeugt mit /SAVE) einlesen.')
-	$ui.Reset = New-srgButton 'Zuruecksetzen' 100
-	$tip.SetToolTip($ui.Reset, 'Alle Optionen leeren (Quelle, Ziel und Dateien bleiben).')
-	$ui.Load = New-srgButton 'Laden...' 80
-	$ui.Save = New-srgButton 'Speichern...' 90
+	$ui.Import = New-srgButton 'Import command...' 140
+	$tip.SetToolTip($ui.Import, 'Paste an existing robocopy line (cmd, batch or PowerShell) and load it into the fields.')
+	$ui.ImportJob = New-srgButton 'Open RCJ...' 100
+	$tip.SetToolTip($ui.ImportJob, 'Read a robocopy job file (.RCJ, created with /SAVE).')
+	$ui.Reset = New-srgButton 'Reset' 100
+	$tip.SetToolTip($ui.Reset, 'Clear all options (source, destination and files are kept).')
+	$ui.Load = New-srgButton 'Load...' 80
+	$ui.Save = New-srgButton 'Save...' 90
 	foreach ($b in $ui.Import, $ui.ImportJob, $ui.Reset, $ui.Load, $ui.Save) { $b.Margin = New-Object System.Windows.Forms.Padding(3, 6, 3, 3) }
 	$ui.SetCount = New-srgLabel ''
 	$ui.SetCount.Margin = New-Object System.Windows.Forms.Padding(12, 11, 3, 3)
 	$ui.SetCount.ForeColor = [System.Drawing.Color]::DimGray
 	$ui.Message = New-srgLabel ''
 	$ui.Message.Margin = New-Object System.Windows.Forms.Padding(12, 11, 3, 3)
-	$lblPreset = New-srgLabel 'Vorlage:'
+	$lblPreset = New-srgLabel 'Preset:'
 	$lblPreset.Margin = New-Object System.Windows.Forms.Padding(3, 11, 3, 3)
 	$fBar.Controls.AddRange(@($lblPreset, $ui.Preset, $ui.Import, $ui.ImportJob, $ui.Reset, $ui.Load, $ui.Save, $ui.SetCount, $ui.Message))
 	$root.Controls.Add($fBar, 0, 1)
@@ -418,7 +418,7 @@ function New-srgMainForm {
 	$ui.Help.Dock = 'Fill'
 	$ui.Help.Padding = New-Object System.Windows.Forms.Padding(8, 6, 8, 6)
 	$ui.Help.Margin = New-Object System.Windows.Forms.Padding(0, 6, 0, 0)
-	$ui.Help.Text = 'Option anklicken fuer Hilfe. Nur gesetzte Optionen landen im Befehl - alles andere bleibt robocopy-Standard.'
+	$ui.Help.Text = 'Click an option for help. Only the options you set go into the command - everything else stays at the robocopy default.'
 	$left.Controls.Add($ui.Help, 0, 1)
 	$left.SetColumnSpan($ui.Help, 2)
 	$split.Panel1.Controls.Add($left)
@@ -436,7 +436,7 @@ function New-srgMainForm {
 	$fFmt = New-Object System.Windows.Forms.FlowLayoutPanel
 	$fFmt.Dock = 'Fill'; $fFmt.WrapContents = $false
 	$ui.Formats = [ordered]@{}
-	foreach ($f in @(@('CommandLine', 'Kommandozeile'), @('Batch', 'Batch (.cmd)'), @('PowerShell', 'PowerShell'), @('ScheduledTask', 'Geplante Aufgabe'))) {
+	foreach ($f in @(@('CommandLine', 'Command line'), @('Batch', 'Batch (.cmd)'), @('PowerShell', 'PowerShell'), @('ScheduledTask', 'Scheduled task'))) {
 		$rb = New-Object System.Windows.Forms.RadioButton
 		$rb.Text = $f[1]; $rb.Tag = $f[0]; $rb.AutoSize = $true
 		$rb.Margin = New-Object System.Windows.Forms.Padding(3, 6, 12, 3)
@@ -449,7 +449,7 @@ function New-srgMainForm {
 
 	# Geplante Aufgabe
 	$gTask = New-Object System.Windows.Forms.GroupBox
-	$gTask.Text = 'Geplante Aufgabe (Windows-Aufgabenplanung)'
+	$gTask.Text = 'Scheduled task (Windows Task Scheduler)'
 	$gTask.Dock = 'Fill'
 	$gTask.Height = 112
 	$tTask = New-Object System.Windows.Forms.TableLayoutPanel
@@ -461,9 +461,9 @@ function New-srgMainForm {
 	$ui.TaskUser = New-Object System.Windows.Forms.ComboBox; $ui.TaskUser.DropDownStyle = 'DropDownList'; $ui.TaskUser.Width = 200
 	[void]$ui.TaskUser.Items.AddRange(@('SYSTEM', [System.Security.Principal.WindowsIdentity]::GetCurrent().Name))
 	$ui.TaskUser.SelectedIndex = 0
-	$tip.SetToolTip($ui.TaskUser, "SYSTEM: laeuft auch ohne Anmeldung, Freigaben mit dem Computerkonto.`r`nAktueller Benutzer: nur solange er angemeldet ist.")
+	$tip.SetToolTip($ui.TaskUser, "SYSTEM: runs without a logged-on user, accesses shares with the computer account.`r`nCurrent user: runs only while that user is logged on.")
 	$ui.Schedule = New-Object System.Windows.Forms.ComboBox; $ui.Schedule.DropDownStyle = 'DropDownList'; $ui.Schedule.Width = 110
-	[void]$ui.Schedule.Items.AddRange(@('kein Zeitplan', 'einmalig', 'taeglich', 'woechentlich', 'Intervall'))
+	[void]$ui.Schedule.Items.AddRange(@('no schedule', 'once', 'daily', 'weekly', 'interval'))
 	$ui.Schedule.SelectedIndex = 2
 	$ui.Time = New-Object System.Windows.Forms.ComboBox; $ui.Time.Width = 70; $ui.Time.MaxDropDownItems = 16
 	for ($m = 0; $m -lt 1440; $m += 30) { [void]$ui.Time.Items.Add(('{0:00}:{1:00}' -f [math]::Floor($m / 60), ($m % 60))) }
@@ -471,7 +471,7 @@ function New-srgMainForm {
 	$ui.Interval = New-Object System.Windows.Forms.NumericUpDown
 	$ui.Interval.Minimum = 1; $ui.Interval.Maximum = 1440; $ui.Interval.Value = 60; $ui.Interval.Width = 60
 	$ui.Days = [ordered]@{}
-	foreach ($d in @(@('Monday', 'Mo'), @('Tuesday', 'Di'), @('Wednesday', 'Mi'), @('Thursday', 'Do'), @('Friday', 'Fr'), @('Saturday', 'Sa'), @('Sunday', 'So'))) {
+	foreach ($d in @(@('Monday', 'Mo'), @('Tuesday', 'Tu'), @('Wednesday', 'We'), @('Thursday', 'Th'), @('Friday', 'Fr'), @('Saturday', 'Sa'), @('Sunday', 'Su'))) {
 		$cb = New-Object System.Windows.Forms.CheckBox; $cb.Text = $d[1]; $cb.Tag = $d[0]; $cb.AutoSize = $true
 		$cb.Margin = New-Object System.Windows.Forms.Padding(0, 6, 0, 3)
 		if ($d[0] -eq 'Sunday') { $cb.Checked = $true }
@@ -479,11 +479,11 @@ function New-srgMainForm {
 		$ui.Days[$d[0]] = $cb
 	}
 	foreach ($c in $ui.TaskName, $ui.TaskPath, $ui.TaskUser, $ui.Schedule, $ui.Time, $ui.Interval) { $c.Margin = New-Object System.Windows.Forms.Padding(3, 3, 3, 3) }
-	$f1.Controls.AddRange(@((New-srgLabel 'Name:'), $ui.TaskName, (New-srgLabel 'Ordner:'), $ui.TaskPath, (New-srgLabel 'Konto:'), $ui.TaskUser))
-	$ui.LblEvery = New-srgLabel 'alle'
-	$ui.LblMin = New-srgLabel 'Min. ab'
-	$ui.LblAt = New-srgLabel 'um'
-	$f2.Controls.AddRange(@((New-srgLabel 'Zeitplan:'), $ui.Schedule, $ui.LblEvery, $ui.Interval, $ui.LblMin, $ui.LblAt, $ui.Time) + @($ui.Days.Values))
+	$f1.Controls.AddRange(@((New-srgLabel 'Name:'), $ui.TaskName, (New-srgLabel 'Folder:'), $ui.TaskPath, (New-srgLabel 'Account:'), $ui.TaskUser))
+	$ui.LblEvery = New-srgLabel 'every'
+	$ui.LblMin = New-srgLabel 'min, starting'
+	$ui.LblAt = New-srgLabel 'at'
+	$f2.Controls.AddRange(@((New-srgLabel 'Schedule:'), $ui.Schedule, $ui.LblEvery, $ui.Interval, $ui.LblMin, $ui.LblAt, $ui.Time) + @($ui.Days.Values))
 	foreach ($l in @($f1.Controls) + @($f2.Controls) | Where-Object { $_ -is [System.Windows.Forms.Label] }) { $l.Margin = New-Object System.Windows.Forms.Padding(3, 6, 3, 3) }
 	$tTask.Controls.Add($f1, 0, 0)
 	$tTask.Controls.Add($f2, 0, 1)
@@ -505,7 +505,7 @@ function New-srgMainForm {
 	$fTabs.Dock = 'Fill'; $fTabs.WrapContents = $false; $fTabs.Margin = New-Object System.Windows.Forms.Padding(0)
 	$ui.OutButtons = @()
 	$i = 0
-	foreach ($t in 'Befehl', 'Ausfuehrung / Protokoll') {
+	foreach ($t in 'Command', 'Run / log') {
 		$tb = New-srgButton $t 200
 		$tb.Tag = $i++
 		$tb.Margin = New-Object System.Windows.Forms.Padding(0, 0, 2, 0)
@@ -530,14 +530,14 @@ function New-srgMainForm {
 
 	$fAct = New-Object System.Windows.Forms.FlowLayoutPanel
 	$fAct.Dock = 'Fill'; $fAct.WrapContents = $false
-	$ui.Copy = New-srgButton 'Kopieren' 80
-	$ui.SaveFile = New-srgButton 'Als Datei...' 90
-	$ui.DryRun = New-srgButton 'Trockenlauf (/L)' 115
-	$tip.SetToolTip($ui.DryRun, 'Fuehrt robocopy mit /L aus: listet auf, was passieren wuerde - kopiert, loescht und aendert nichts.')
-	$ui.Run = New-srgButton 'Ausfuehren' 95
-	$ui.Stop = New-srgButton 'Abbrechen' 85
+	$ui.Copy = New-srgButton 'Copy' 80
+	$ui.SaveFile = New-srgButton 'Save as...' 90
+	$ui.DryRun = New-srgButton 'Dry run (/L)' 115
+	$tip.SetToolTip($ui.DryRun, 'Runs robocopy with /L: lists what would happen - copies, deletes and changes nothing.')
+	$ui.Run = New-srgButton 'Run' 95
+	$ui.Stop = New-srgButton 'Cancel' 85
 	$ui.Stop.Enabled = $false
-	$ui.CreateTask = New-srgButton 'Aufgabe anlegen...' 125
+	$ui.CreateTask = New-srgButton 'Create task...' 125
 	$ui.Valid = New-srgLabel ''
 	$ui.Valid.Margin = New-Object System.Windows.Forms.Padding(10, 11, 3, 3)
 	$ui.Valid.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
@@ -555,7 +555,7 @@ function New-srgMainForm {
 	$ui.Bar.Dock = 'Fill'; $ui.Bar.Margin = New-Object System.Windows.Forms.Padding(3, 7, 6, 7)
 	$ui.Bar.Tag = 0.0
 	$ui.Bar.Add_Paint({ param($s, $e) Invoke-srgDrawBar $s $e })
-	$ui.ProgText = New-srgLabel 'bereit'
+	$ui.ProgText = New-srgLabel 'ready'
 	$ui.ProgText.AutoSize = $false; $ui.ProgText.Dock = 'Fill'; $ui.ProgText.AutoEllipsis = $true
 	$ui.ProgText.TextAlign = 'MiddleLeft'; $ui.ProgText.Margin = New-Object System.Windows.Forms.Padding(3, 0, 3, 0)
 	$ui.ProgText.ForeColor = [System.Drawing.Color]::DimGray
@@ -569,7 +569,7 @@ function New-srgMainForm {
 	$gv.AllowUserToAddRows = $false; $gv.AllowUserToDeleteRows = $false; $gv.AllowUserToResizeRows = $false
 	$gv.SelectionMode = 'FullRowSelect'; $gv.MultiSelect = $false
 	$gv.ColumnHeadersHeightSizeMode = 'DisableResizing'; $gv.ColumnHeadersHeight = 26
-	foreach ($col in @(@('Typ', 70), @('Option', 100), @('Meldung', 0))) {
+	foreach ($col in @(@('Type', 70), @('Option', 100), @('Message', 0))) {
 		$i = $gv.Columns.Add($col[0], $col[0])
 		if ($col[1]) { $gv.Columns[$i].Width = $col[1] } else { $gv.Columns[$i].AutoSizeMode = 'Fill' }
 	}
@@ -589,7 +589,7 @@ function New-srgMainForm {
 	$ui.Load.Add_Click({ Import-srgSettings })
 	$ui.Save.Add_Click({ Export-srgSettings })
 	$ui.Copy.Add_Click({
-			if ($script:srgUi.Output.Text) { [System.Windows.Forms.Clipboard]::SetText($script:srgUi.Output.Text); Set-srgStatus 'Befehl in die Zwischenablage kopiert.' }
+			if ($script:srgUi.Output.Text) { [System.Windows.Forms.Clipboard]::SetText($script:srgUi.Output.Text); Set-srgStatus 'Command copied to the clipboard.' }
 		})
 	$ui.SaveFile.Add_Click({ Save-srgCommandFile })
 	$ui.DryRun.Add_Click({ Start-srgRun -DryRun })
@@ -600,7 +600,7 @@ function New-srgMainForm {
 			param($s, $e)
 			$r = $script:srgUi.Runner
 			if ($r -and -not $r.Finished) {
-				$a = [System.Windows.Forms.MessageBox]::Show($s, 'robocopy laeuft noch. Abbrechen und schliessen?', 'sqmRobocopyGui', 'YesNo', 'Warning')
+				$a = [System.Windows.Forms.MessageBox]::Show($s, 'robocopy is still running. Cancel it and close?', 'sqmRobocopyGui', 'YesNo', 'Warning')
 				if ($a -ne 'Yes') { $e.Cancel = $true; return }
 				$r.Stop()
 			}
@@ -617,10 +617,10 @@ function New-srgMainForm {
 			foreach ($f in $script:srgUi.Fields.Values) {
 				if ($f.Text -is [System.Windows.Forms.TextBox]) { Set-srgCueBanner $f.Text (Get-srgCue $f.Def) }
 			}
-			Set-srgCueBanner $script:srgUi.Source 'Quellordner: D:\Daten oder \\Server\Freigabe\Ordner'
-			Set-srgCueBanner $script:srgUi.Destination 'Zielordner - wird bei Bedarf angelegt'
-			Set-srgCueBanner $script:srgUi.Files '*.*  (leer = alle Dateien; mehrere mit ; trennen, z.B. *.bak; *.trn)'
-			Set-srgCueBanner $script:srgUi.TaskName 'automatisch: Robocopy <Quelle> nach <Ziel>'
+			Set-srgCueBanner $script:srgUi.Source 'Source folder: D:\Data or \\Server\Share\Folder'
+			Set-srgCueBanner $script:srgUi.Destination 'Destination folder - created if needed'
+			Set-srgCueBanner $script:srgUi.Files '*.*  (empty = all files; separate several with ;, e.g. *.bak; *.trn)'
+			Set-srgCueBanner $script:srgUi.TaskName 'automatic: Robocopy <source> to <destination>'
 		})
 
 	# Pfadstatus nach dem Tippen entprellt pruefen (eine tote Freigabe blockiert sonst bei jedem Zeichen)
@@ -649,13 +649,13 @@ function New-srgMainForm {
 function Get-srgCue($Def) {
 	$kind = if ($Def.Type -eq 'Opt') { $Def.ValueKind } else { $Def.Type }
 	switch ($kind) {
-		'Int' { if ($null -ne $Def.Default) { return "Standard $($Def.Default)" } else { return 'Zahl' } }
-		'Bytes' { return 'Bytes, z.B. 1048576' }
-		'Size' { return 'z.B. 50M' }
-		'Age' { return 'Tage oder JJJJMMTT' }
+		'Int' { if ($null -ne $Def.Default) { return "default $($Def.Default)" } else { return 'number' } }
+		'Bytes' { return 'bytes, e.g. 1048576' }
+		'Size' { return 'e.g. 50M' }
+		'Age' { return 'days or YYYYMMDD' }
 		'Hours' { return 'hhmm-hhmm' }
-		'List' { if ($Def.Name -eq 'XD') { return 'z.B. $RECYCLE.BIN; System Volume Information' } return 'z.B. *.tmp; ~$*; Thumbs.db' }
-		'Path' { return 'Dateipfad' }
+		'List' { if ($Def.Name -eq 'XD') { return 'e.g. $RECYCLE.BIN; System Volume Information' } return 'e.g. *.tmp; ~$*; Thumbs.db' }
+		'Path' { return 'file path' }
 	}
 	''
 }
@@ -775,7 +775,7 @@ function Set-srgPreset([string]$Name) {
 	$cur = Get-srgValues
 	foreach ($k in 'LOG', 'LOG+', 'UNILOG', 'UNILOG+', 'TEE', 'NP') { if ($cur.ContainsKey($k) -and -not $v.ContainsKey($k)) { $v[$k] = $cur[$k] } }
 	Set-srgValues $v
-	Set-srgStatus "Vorlage '$Name' geladen."
+	Set-srgStatus "Preset '$Name' loaded."
 	$script:srgUi.Loading = $true
 	$script:srgUi.Preset.SelectedIndex = 0
 	$script:srgUi.Loading = $false
@@ -833,24 +833,24 @@ function Update-srgOutput {
 	}
 	foreach ($g in @($ui.Pages.Keys)) { $ui.GroupCount[$g] = [int]$count[$g] }
 	$ui.Nav.Invalidate()
-	$ui.SetCount.Text = '{0} Option(en) gesetzt' -f $n
+	$ui.SetCount.Text = '{0} option(s) set' -f $n
 
 	# Pruefung
 	$issues = @(Test-sqmRobocopyParameter -Parameter $values)
 	$ui.Issues.Rows.Clear()
 	foreach ($i in ($issues | Sort-Object @{ e = { $_.Severity -ne 'Error' } })) {
-		$par = if ($i.Parameter -in 'Source', 'Destination', 'Files') { @{ Source = 'Quelle'; Destination = 'Ziel'; Files = 'Dateien' }[$i.Parameter] } else { '/' + $i.Parameter }
-		$r = $ui.Issues.Rows.Add($(if ($i.Severity -eq 'Error') { 'Fehler' } else { 'Hinweis' }), $par, $i.Message)
+		$par = if ($i.Parameter -in 'Source', 'Destination', 'Files') { @{ Source = 'Source'; Destination = 'Destination'; Files = 'Files' }[$i.Parameter] } else { '/' + $i.Parameter }
+		$r = $ui.Issues.Rows.Add($(if ($i.Severity -eq 'Error') { 'Error' } else { 'Warning' }), $par, $i.Message)
 		$ui.Issues.Rows[$r].DefaultCellStyle.ForeColor = if ($i.Severity -eq 'Error') { $script:srgColors.Critical } else { $script:srgColors.Warning }
 	}
 	$ui.Issues.ClearSelection()
 	$errs = @($issues | Where-Object Severity -eq 'Error').Count
 	$warns = $issues.Count - $errs
 	if ($errs) {
-		$ui.Valid.Text = "$errs Fehler, $warns Hinweis(e)"
+		$ui.Valid.Text = "$errs error(s), $warns warning(s)"
 		$ui.Valid.ForeColor = $script:srgColors.Critical
 	} else {
-		$ui.Valid.Text = if ($warns) { "gueltig, $warns Hinweis(e)" } else { 'gueltig' }
+		$ui.Valid.Text = if ($warns) { "valid, $warns warning(s)" } else { 'valid' }
 		$ui.Valid.ForeColor = $script:srgColors.Ok
 	}
 
@@ -863,7 +863,7 @@ function Update-srgOutput {
 		Set-srgSyntaxColor $ui.Output -Language $(if ($fmt -in 'PowerShell', 'ScheduledTask') { 'PowerShell' } else { 'Cmd' })
 	} catch {
 		$ui.Output.ForeColor = $script:srgColors.Critical
-		$ui.Output.Text = ":: Befehl kann nicht erzeugt werden:`r`n:: $($_.Exception.Message)"
+		$ui.Output.Text = ":: Command cannot be generated:`r`n:: $($_.Exception.Message)"
 	}
 }
 
@@ -873,16 +873,16 @@ function Update-srgPathState([string]$Key) {
 	$lbl = $ui["${Key}State"]
 	$p = $ui[$Key].Text.Trim().Trim('"')
 	if (-not $p) { $lbl.Text = ''; return }
-	if ($p -match '[*?<>|]') { $lbl.Text = 'ungueltiger Pfad'; $lbl.ForeColor = $script:srgColors.Critical; return }
+	if ($p -match '[*?<>|]') { $lbl.Text = 'invalid path'; $lbl.ForeColor = $script:srgColors.Critical; return }
 	$ui.Form.Cursor = 'WaitCursor'
 	try { $state = [Srg.PathProbe]::DirectoryExists($p, 1500) } finally { $ui.Form.Cursor = 'Default' }
 	switch ($state) {
-		1 { $lbl.Text = 'vorhanden'; $lbl.ForeColor = $script:srgColors.Ok }
+		1 { $lbl.Text = 'exists'; $lbl.ForeColor = $script:srgColors.Ok }
 		0 {
-			if ($Key -eq 'Source') { $lbl.Text = 'nicht gefunden'; $lbl.ForeColor = $script:srgColors.Critical }
-			else { $lbl.Text = 'neu - wird angelegt'; $lbl.ForeColor = $script:srgColors.Info }
+			if ($Key -eq 'Source') { $lbl.Text = 'not found'; $lbl.ForeColor = $script:srgColors.Critical }
+			else { $lbl.Text = 'new - will be created'; $lbl.ForeColor = $script:srgColors.Info }
 		}
-		default { $lbl.Text = 'keine Antwort (Netzwerk?)'; $lbl.ForeColor = $script:srgColors.Warning }
+		default { $lbl.Text = 'no response (network?)'; $lbl.ForeColor = $script:srgColors.Warning }
 	}
 	$ui.Tip.SetToolTip($lbl, $lbl.Text)
 }
@@ -946,15 +946,15 @@ function Show-srgHelp([string]$Name) {
 	$f = $script:srgUi.Fields[$Name]
 	if (-not $f) { return }
 	$d = $f.Def
-	$std = if ($null -ne $d.Default) { "  (Standard: $($d.Default))" } else { '' }
+	$std = if ($null -ne $d.Default) { "  (default: $($d.Default))" } else { '' }
 	$script:srgUi.Help.Text = "/$($d.Name)$std`r`n$($d.Help)"
 }
 
 function Select-srgField([string]$Name) {
 	$ui = $script:srgUi
-	if ($Name -in 'Quelle', 'Source') { [void]$ui.Source.Focus(); return }
-	if ($Name -in 'Ziel', 'Destination') { [void]$ui.Destination.Focus(); return }
-	if ($Name -in 'Dateien', 'Files') { [void]$ui.Files.Focus(); return }
+	if ($Name -eq 'Source') { [void]$ui.Source.Focus(); return }
+	if ($Name -eq 'Destination') { [void]$ui.Destination.Focus(); return }
+	if ($Name -eq 'Files') { [void]$ui.Files.Focus(); return }
 	$f = $ui.Fields[$Name]
 	if (-not $f) { return }
 	$ui.Nav.SelectedItem = $f.Def.Group
@@ -1001,7 +1001,7 @@ function Select-srgFolder([string]$Title, [string]$Start, [switch]$Multi) {
 
 function Show-srgDirPicker([string]$Key) {
 	$ui = $script:srgUi
-	$title = if ($Key -eq 'Source') { 'Quellordner auswaehlen' } else { 'Zielordner auswaehlen' }
+	$title = if ($Key -eq 'Source') { 'Select the source folder' } else { 'Select the destination folder' }
 	$start = Get-srgPickStart $ui[$Key].Text
 	# Ziel nicht am Quellordner starten lassen: ohne eigenen Pfad "Dieser PC"
 	if (-not $start -and $Key -eq 'Destination') { $start = '::{20D04FE0-3AEA-1069-A2D8-08002B30309D}' }
@@ -1012,15 +1012,15 @@ function Show-srgDirPicker([string]$Key) {
 function Open-srgExplorer([string]$Key) {
 	$p = Get-srgPickStart $script:srgUi[$Key].Text
 	if ($p) { Start-Process explorer.exe -ArgumentList "`"$p`"" }
-	else { Set-srgStatus 'Ordner existiert (noch) nicht.' -IsError }
+	else { Set-srgStatus 'Folder does not exist (yet).' -IsError }
 }
 
 function Show-srgFilesPicker {
 	$ui = $script:srgUi
 	$ofd = New-Object System.Windows.Forms.OpenFileDialog
-	$ofd.Title = 'Dateien fuer die Kopie auswaehlen (nur die Namen werden uebernommen)'
+	$ofd.Title = 'Select files to copy (only the names are used)'
 	$ofd.Multiselect = $true
-	$ofd.Filter = 'Alle Dateien (*.*)|*.*'
+	$ofd.Filter = 'All files (*.*)|*.*'
 	$start = Get-srgPickStart $ui.Source.Text
 	if ($start) { $ofd.InitialDirectory = $start }
 	if ($ofd.ShowDialog($ui.Form) -eq 'OK') {
@@ -1038,8 +1038,8 @@ function Add-srgFileNames([string[]]$Paths) {
 		if (-not $ui.Source.Text.Trim()) {
 			$ui.Source.Text = $dirs[0]; Update-srgPathState 'Source'
 		} elseif ($src.TrimEnd('\') -ne $dirs[0].TrimEnd('\')) {
-			$q = "Die Dateien liegen in`r`n$($dirs[0])`r`n`r`nQuelle auf diesen Ordner setzen?"
-			if ([System.Windows.Forms.MessageBox]::Show($ui.Form, $q, 'Dateien', 'YesNo', 'Question') -eq 'Yes') {
+			$q = "The files are in`r`n$($dirs[0])`r`n`r`nSet the source to this folder?"
+			if ([System.Windows.Forms.MessageBox]::Show($ui.Form, $q, 'Files', 'YesNo', 'Question') -eq 'Yes') {
 				$ui.Source.Text = $dirs[0]; Update-srgPathState 'Source'
 			}
 		}
@@ -1075,7 +1075,7 @@ function Show-srgFieldPicker([string]$Name) {
 	switch ($d.Picker) {
 		'Files' {
 			$ofd = New-Object System.Windows.Forms.OpenFileDialog
-			$ofd.Title = "Dateien fuer /$Name auswaehlen (nur die Namen werden uebernommen)"
+			$ofd.Title = "Select files for /$Name (only the names are used)"
 			$ofd.Multiselect = $true
 			$start = Get-srgPickStart $ui.Source.Text
 			if ($start) { $ofd.InitialDirectory = $start }
@@ -1087,7 +1087,7 @@ function Show-srgFieldPicker([string]$Name) {
 		}
 		'Folders' {
 			$start = Get-srgPickStart $ui.Source.Text
-			$r = Select-srgFolder -Title "Verzeichnisse fuer /$Name auswaehlen (Mehrfachauswahl mit Strg)" -Start $start -Multi
+			$r = Select-srgFolder -Title "Select directories for /$Name (multi-select with Ctrl)" -Start $start -Multi
 			if ($r) {
 				$src = (ConvertTo-srgDirectory $ui.Source.Text).TrimEnd('\')
 				# Unterordner der Quelle als Name, sonst als vollstaendiger Pfad
@@ -1102,11 +1102,11 @@ function Show-srgFieldPicker([string]$Name) {
 			$sfd = New-Object System.Windows.Forms.SaveFileDialog
 			$sfd.OverwritePrompt = $false
 			if ($d.Picker -eq 'SaveLog') {
-				$sfd.Filter = 'Protokoll (*.log;*.txt)|*.log;*.txt|Alle Dateien (*.*)|*.*'
+				$sfd.Filter = 'Log file (*.log;*.txt)|*.log;*.txt|All files (*.*)|*.*'
 				$leaf = (ConvertTo-srgDirectory $ui.Source.Text).TrimEnd('\').Split('\')[-1]
 				$sfd.FileName = if ($f.Text.Text) { Split-Path $f.Text.Text -Leaf } else { "robocopy_$($leaf -replace '[:\\]', '').log" }
 			} else {
-				$sfd.Filter = 'robocopy-Auftrag (*.rcj)|*.rcj'
+				$sfd.Filter = 'robocopy job (*.rcj)|*.rcj'
 				$sfd.FileName = 'robocopy.rcj'
 			}
 			if ($sfd.ShowDialog($ui.Form) -eq 'OK') {
@@ -1119,7 +1119,7 @@ function Show-srgFieldPicker([string]$Name) {
 		}
 		'OpenJob' {
 			$ofd = New-Object System.Windows.Forms.OpenFileDialog
-			$ofd.Filter = 'robocopy-Auftrag (*.rcj)|*.rcj|Alle Dateien (*.*)|*.*'
+			$ofd.Filter = 'robocopy job (*.rcj)|*.rcj|All files (*.*)|*.*'
 			if ($ofd.ShowDialog($ui.Form) -eq 'OK') { $f.Text.Text = $ofd.FileName }
 			$ofd.Dispose()
 		}
@@ -1132,7 +1132,7 @@ function Show-srgFieldPicker([string]$Name) {
 function Show-srgImportDialog {
 	$ui = $script:srgUi
 	$dlg = New-Object System.Windows.Forms.Form
-	$dlg.Text = 'robocopy-Befehl importieren'
+	$dlg.Text = 'Import robocopy command'
 	$dlg.Size = New-Object System.Drawing.Size(860, 360)
 	$dlg.StartPosition = 'CenterParent'
 	$dlg.Font = $ui.Form.Font
@@ -1142,7 +1142,7 @@ function Show-srgImportDialog {
 	[void]$t.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('AutoSize')))
 	[void]$t.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('Percent', 100)))
 	[void]$t.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('Absolute', 40)))
-	$t.Controls.Add((New-srgLabel 'robocopy-Zeile einfuegen (cmd, Batch mit ^-Fortsetzung oder PowerShell). Alle Felder werden ersetzt.'), 0, 0)
+	$t.Controls.Add((New-srgLabel 'Paste a robocopy line (cmd, batch with ^ continuation, or PowerShell). All fields are replaced.'), 0, 0)
 	$box = New-Object System.Windows.Forms.TextBox
 	$box.Multiline = $true; $box.Dock = 'Fill'; $box.ScrollBars = 'Vertical'
 	$box.Font = New-Object System.Drawing.Font('Consolas', 10)
@@ -1152,8 +1152,8 @@ function Show-srgImportDialog {
 	} catch { }
 	$t.Controls.Add($box, 0, 1)
 	$fb = New-Object System.Windows.Forms.FlowLayoutPanel; $fb.Dock = 'Fill'; $fb.FlowDirection = 'RightToLeft'
-	$ok = New-srgButton 'Uebernehmen' 100; $ok.DialogResult = 'OK'
-	$cancel = New-srgButton 'Abbrechen' 90; $cancel.DialogResult = 'Cancel'
+	$ok = New-srgButton 'Apply' 100; $ok.DialogResult = 'OK'
+	$cancel = New-srgButton 'Cancel' 90; $cancel.DialogResult = 'Cancel'
 	$fb.Controls.AddRange(@($cancel, $ok))
 	$t.Controls.Add($fb, 0, 2)
 	$dlg.Controls.Add($t)
@@ -1164,9 +1164,9 @@ function Show-srgImportDialog {
 			$warn = @()
 			$h = ConvertFrom-sqmRobocopyCommand -CommandLine $box.Text -WarningVariable warn -WarningAction SilentlyContinue
 			Set-srgValues $h
-			if ($warn.Count) { Set-srgStatus ("Importiert, aber: " + (@($warn | ForEach-Object { "$_" }) -join ' ')) -IsError }
-			else { Set-srgStatus 'Befehl importiert.' }
-		} catch { Set-srgStatus "Import fehlgeschlagen: $($_.Exception.Message)" -IsError }
+			if ($warn.Count) { Set-srgStatus ("Imported, but: " + (@($warn | ForEach-Object { "$_" }) -join ' ')) -IsError }
+			else { Set-srgStatus 'Command imported.' }
+		} catch { Set-srgStatus "Import failed: $($_.Exception.Message)" -IsError }
 	}
 	$dlg.Dispose()
 }
@@ -1174,15 +1174,15 @@ function Show-srgImportDialog {
 function Import-srgJobFile {
 	$ui = $script:srgUi
 	$ofd = New-Object System.Windows.Forms.OpenFileDialog
-	$ofd.Filter = 'robocopy-Auftrag (*.rcj)|*.rcj|Alle Dateien (*.*)|*.*'
+	$ofd.Filter = 'robocopy job (*.rcj)|*.rcj|All files (*.*)|*.*'
 	if ($ofd.ShowDialog($ui.Form) -eq 'OK') {
 		try {
 			$warn = @()
 			$h = ConvertFrom-sqmRobocopyCommand -JobFile $ofd.FileName -WarningVariable warn -WarningAction SilentlyContinue
 			Set-srgValues $h
-			if ($warn.Count) { Set-srgStatus ("Auftrag geladen, aber: " + (@($warn | ForEach-Object { "$_" }) -join ' ')) -IsError }
-			else { Set-srgStatus "Auftrag geladen: $($ofd.FileName)" }
-		} catch { Set-srgStatus "Laden fehlgeschlagen: $($_.Exception.Message)" -IsError }
+			if ($warn.Count) { Set-srgStatus ("Job loaded, but: " + (@($warn | ForEach-Object { "$_" }) -join ' ')) -IsError }
+			else { Set-srgStatus "Job loaded: $($ofd.FileName)" }
+		} catch { Set-srgStatus "Loading failed: $($_.Exception.Message)" -IsError }
 	}
 	$ofd.Dispose()
 }
@@ -1190,7 +1190,7 @@ function Import-srgJobFile {
 function Export-srgSettings {
 	$ui = $script:srgUi
 	$sfd = New-Object System.Windows.Forms.SaveFileDialog
-	$sfd.Filter = 'sqmRobocopyGui-Einstellungen (*.json)|*.json'
+	$sfd.Filter = 'sqmRobocopyGui settings (*.json)|*.json'
 	$sfd.FileName = 'robocopy.json'
 	if ($sfd.ShowDialog($ui.Form) -ne 'OK') { return }
 	[pscustomobject]@{
@@ -1200,13 +1200,13 @@ function Export-srgSettings {
 		Format     = Get-srgFormat
 		Task       = Get-srgTaskArgs
 	} | ConvertTo-Json -Depth 4 | Set-Content -Path $sfd.FileName -Encoding UTF8
-	Set-srgStatus "Gespeichert: $($sfd.FileName)"
+	Set-srgStatus "Saved: $($sfd.FileName)"
 }
 
 function Import-srgSettings {
 	$ui = $script:srgUi
 	$ofd = New-Object System.Windows.Forms.OpenFileDialog
-	$ofd.Filter = 'sqmRobocopyGui-Einstellungen (*.json)|*.json'
+	$ofd.Filter = 'sqmRobocopyGui settings (*.json)|*.json'
 	if ($ofd.ShowDialog($ui.Form) -ne 'OK') { return }
 	try {
 		$j = Get-Content $ofd.FileName -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -1226,8 +1226,8 @@ function Import-srgSettings {
 			if ($j.Task.ScheduleWeekDays) { foreach ($k in $ui.Days.Keys) { $ui.Days[$k].Checked = $k -in @($j.Task.ScheduleWeekDays) } }
 		}
 		Set-srgValues $h
-		Set-srgStatus "Geladen: $($ofd.FileName)"
-	} catch { Set-srgStatus "Laden fehlgeschlagen: $($_.Exception.Message)" -IsError }
+		Set-srgStatus "Loaded: $($ofd.FileName)"
+	} catch { Set-srgStatus "Loading failed: $($_.Exception.Message)" -IsError }
 }
 
 function Save-srgCommandFile {
@@ -1235,12 +1235,12 @@ function Save-srgCommandFile {
 	$sfd = New-Object System.Windows.Forms.SaveFileDialog
 	$fmt = Get-srgFormat
 	$sfd.Filter = switch ($fmt) { { $_ -in 'PowerShell', 'ScheduledTask' } { 'PowerShell (*.ps1)|*.ps1' } 'Batch' { 'Batch (*.cmd)|*.cmd|Batch (*.bat)|*.bat' } default { 'Text (*.txt)|*.txt|Batch (*.cmd)|*.cmd' } }
-	$sfd.FileName = switch ($fmt) { 'PowerShell' { 'robocopy.ps1' } 'ScheduledTask' { 'robocopy-Aufgabe.ps1' } 'Batch' { 'robocopy.cmd' } default { 'robocopy.txt' } }
+	$sfd.FileName = switch ($fmt) { 'PowerShell' { 'robocopy.ps1' } 'ScheduledTask' { 'robocopy-task.ps1' } 'Batch' { 'robocopy.cmd' } default { 'robocopy.txt' } }
 	if ($sfd.ShowDialog($ui.Form) -ne 'OK') { return }
 	# .ps1 mit BOM (PowerShell 5.1 erkennt Umlaute sonst nicht), Batch ohne BOM (chcp 65001 im Skript)
 	$bom = -not ($sfd.FileName -match '\.(cmd|bat|txt)$')
 	[System.IO.File]::WriteAllText($sfd.FileName, $ui.Output.Text, (New-Object System.Text.UTF8Encoding($bom)))
-	Set-srgStatus "Gespeichert: $($sfd.FileName)"
+	Set-srgStatus "Saved: $($sfd.FileName)"
 }
 
 # ===========================================================================================
@@ -1254,21 +1254,21 @@ function Start-srgRun {
 	$errs = @(Test-sqmRobocopyParameter -Parameter $values -CheckPath | Where-Object Severity -eq 'Error')
 	if ($errs.Count) {
 		$txt = ($errs | ForEach-Object { "- $($_.Message)" }) -join "`r`n"
-		[void][System.Windows.Forms.MessageBox]::Show($ui.Form, "Bitte zuerst beheben:`r`n`r`n$txt", 'robocopy', 'OK', 'Warning')
+		[void][System.Windows.Forms.MessageBox]::Show($ui.Form, "Please fix these first:`r`n`r`n$txt", 'robocopy', 'OK', 'Warning')
 		return
 	}
 	$o = Get-srgActiveParameter $values
 	$listOnly = $DryRun -or $o.Contains('L')
 	if (-not $listOnly -and $ui.Confirm) {
 		$danger = @()
-		if ($o.Contains('MIR') -or $o.Contains('PURGE')) { $danger += "- LOESCHT im Ziel alles, was in der Quelle fehlt:`r`n   $($values.Destination)" }
-		if ($o.Contains('MOV') -or $o.Contains('MOVE')) { $danger += "- LOESCHT die kopierten Dateien$(if ($o.Contains('MOVE')) { ' und Ordner' }) in der Quelle:`r`n   $($values.Source)" }
-		if ($o.Contains('MON') -or $o.Contains('MOT')) { $danger += '- laeuft mit /MON bzw. /MOT dauerhaft, bis Sie abbrechen' }
-		$q = if ($danger.Count) { "Achtung, dieser Lauf`r`n`r`n$($danger -join "`r`n")`r`n`r`nTipp: vorher 'Trockenlauf (/L)'.`r`n`r`nJetzt wirklich ausfuehren?" }
-		else { "robocopy jetzt ausfuehren?`r`n`r`n$($values.Source)`r`n  ->  $($values.Destination)" }
+		if ($o.Contains('MIR') -or $o.Contains('PURGE')) { $danger += "- DELETES everything in the destination that is missing in the source:`r`n   $($values.Destination)" }
+		if ($o.Contains('MOV') -or $o.Contains('MOVE')) { $danger += "- DELETES the copied files$(if ($o.Contains('MOVE')) { ' and folders' }) in the source:`r`n   $($values.Source)" }
+		if ($o.Contains('MON') -or $o.Contains('MOT')) { $danger += '- keeps running with /MON or /MOT until you cancel it' }
+		$q = if ($danger.Count) { "Warning, this run`r`n`r`n$($danger -join "`r`n")`r`n`r`nTip: use 'Dry run (/L)' first.`r`n`r`nRun it now?" }
+		else { "Run robocopy now?`r`n`r`n$($values.Source)`r`n  ->  $($values.Destination)" }
 		$icon = if ($danger.Count) { 'Warning' } else { 'Question' }
 		$def = if ($danger.Count) { 'Button2' } else { 'Button1' }
-		if ([System.Windows.Forms.MessageBox]::Show($ui.Form, $q, 'robocopy ausfuehren', 'YesNo', $icon, $def) -ne 'Yes') { return }
+		if ([System.Windows.Forms.MessageBox]::Show($ui.Form, $q, 'Run robocopy', 'YesNo', $icon, $def) -ne 'Yes') { return }
 	}
 	$extra = @()
 	if ($DryRun) { $extra += '/L' }
@@ -1280,15 +1280,15 @@ function Start-srgRun {
 	$log = $ui.RunLog
 	$log.Clear()
 	Add-srgLogLine "> robocopy $argLine" $script:srgColors.SynKeyword
-	if ($DryRun) { Add-srgLogLine '  Trockenlauf mit /L: es wird nichts kopiert, geloescht oder geaendert.' $script:srgColors.Info }
-	if ($hasLog -and -not $o.Contains('TEE')) { Add-srgLogLine '  /TEE ergaenzt, damit die Ausgabe trotz Protokolldatei auch hier erscheint.' $script:srgColors.Subtle }
+	if ($DryRun) { Add-srgLogLine '  Dry run with /L: nothing is copied, deleted or changed.' $script:srgColors.Info }
+	if ($hasLog -and -not $o.Contains('TEE')) { Add-srgLogLine '  /TEE added so that the output also appears here despite the log file.' $script:srgColors.Subtle }
 	Show-srgOutTab 1
 
 	$runner = New-Object Srg.Runner
 	try {
 		$runner.Start((Join-Path $env:SystemRoot 'System32\Robocopy.exe'), $argLine, [System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
 	} catch {
-		Add-srgLogLine "robocopy konnte nicht gestartet werden: $($_.Exception.Message)" $script:srgColors.Critical
+		Add-srgLogLine "robocopy could not be started: $($_.Exception.Message)" $script:srgColors.Critical
 		return
 	}
 	$ui.Runner = $runner
@@ -1296,7 +1296,7 @@ function Start-srgRun {
 	$ui.Run.Enabled = $false; $ui.DryRun.Enabled = $false; $ui.Stop.Enabled = $true
 	$ui.Bar.Tag = 0.0; $ui.Bar.Invalidate()
 	$ui.ProgText.ForeColor = $script:srgColors.Text
-	$ui.ProgText.Text = 'robocopy laeuft ...'
+	$ui.ProgText.Text = 'robocopy running ...'
 	Save-srgConfig -Source $values.Source -Destination $values.Destination
 	$ui.Timer.Start()
 }
@@ -1356,12 +1356,12 @@ function Update-srgRun {
 	$ui.Run.Enabled = $true; $ui.DryRun.Enabled = $true; $ui.Stop.Enabled = $false
 	$dur = $r.Ended - $r.Started
 	if ($r.Cancelled) {
-		$txt = 'Abgebrochen nach {0:hh\:mm\:ss}.' -f $dur
+		$txt = 'Cancelled after {0:hh\:mm\:ss}.' -f $dur
 		$col = $script:srgColors.Warning
 	} else {
 		$info = ConvertFrom-sqmRobocopyExitCode $r.ExitCode
-		$txt = 'Exitcode {0} nach {1:hh\:mm\:ss}: {2}' -f $r.ExitCode, $dur, $info.Text
-		if ($ui.RunIsDry) { $txt = "Trockenlauf - " + ($txt -replace 'Dateien kopiert', 'Dateien wuerden kopiert') }
+		$txt = 'Exit code {0} after {1:hh\:mm\:ss}: {2}' -f $r.ExitCode, $dur, $info.Text
+		if ($ui.RunIsDry) { $txt = "Dry run - " + ($txt -replace 'files copied', 'files would be copied') }
 		$col = if ($info.Success) { $script:srgColors.Ok } else { $script:srgColors.Critical }
 	}
 	Add-srgLogLine '' $script:srgColors.Text
@@ -1378,30 +1378,30 @@ function Invoke-srgCreateTask {
 	$values = Get-srgValues
 	$errs = @(Test-sqmRobocopyParameter -Parameter $values | Where-Object Severity -eq 'Error')
 	if ($errs.Count) {
-		[void][System.Windows.Forms.MessageBox]::Show($ui.Form, "Die Parameter enthalten $($errs.Count) Fehler - bitte zuerst beheben.", 'Aufgabe anlegen', 'OK', 'Warning')
+		[void][System.Windows.Forms.MessageBox]::Show($ui.Form, "The parameters contain $($errs.Count) error(s) - please fix them first.", 'Create task', 'OK', 'Warning')
 		return
 	}
 	if (-not $ui.IsAdmin -and [string]$ui.TaskUser.SelectedItem -eq 'SYSTEM') {
-		[void][System.Windows.Forms.MessageBox]::Show($ui.Form, "Eine Aufgabe als SYSTEM kann nur ein Administrator anlegen. Konto auf den aktuellen Benutzer stellen oder die GUI als Administrator starten.`r`n`r`nOder: Skript ueber 'Als Datei...' speichern und in einer Administrator-PowerShell ausfuehren.", 'Aufgabe anlegen', 'OK', 'Information')
+		[void][System.Windows.Forms.MessageBox]::Show($ui.Form, "Only an administrator can create a task that runs as SYSTEM. Set the account to the current user or start the GUI as administrator.`r`n`r`nOr: save the script with 'Save as...' and run it in an elevated PowerShell.", 'Create task', 'OK', 'Information')
 		return
 	}
 	$taskScript = $ui.Output.Text
 	$name = if ($taskScript -match "(?m)^\`$taskName\s*=\s*'((?:[^']|'')*)'") { $Matches[1].Replace("''", "'") } else { '?' }
 	$path = if ($taskScript -match "(?m)^\`$taskPath\s*=\s*'((?:[^']|'')*)'") { $Matches[1].Replace("''", "'") } else { '' }
-	$q = "Geplante Aufgabe '$path$name' anlegen?`r`n`r`nEine vorhandene Aufgabe gleichen Namens wird NICHT ueberschrieben."
-	if ([System.Windows.Forms.MessageBox]::Show($ui.Form, $q, 'Aufgabe anlegen', 'YesNo', 'Question') -ne 'Yes') { return }
+	$q = "Create scheduled task '$path$name'?`r`n`r`nAn existing task with the same name is NOT overwritten."
+	if ([System.Windows.Forms.MessageBox]::Show($ui.Form, $q, 'Create task', 'YesNo', 'Question') -ne 'Yes') { return }
 	$ui.Form.Cursor = 'WaitCursor'
 	try {
 		$out = & ([scriptblock]::Create($taskScript)) 6>&1 2>&1 | Out-String
 		$ui.RunLog.Clear()
-		Add-srgLogLine "Aufgabe $path$name angelegt." $script:srgColors.Ok
+		Add-srgLogLine "Task $path$name created." $script:srgColors.Ok
 		if ($out.Trim()) { Add-srgLogLine $out.Trim() $script:srgColors.Subtle }
-		Add-srgLogLine 'Hinweis: In der Aufgabenplanung bedeutet "Letztes Ergebnis" 0x0 bis 0x7 Erfolg, ab 0x8 Fehler.' $script:srgColors.Info
-		Set-srgStatus "Aufgabe $path$name angelegt."
+		Add-srgLogLine 'Note: in Task Scheduler, a "Last Run Result" of 0x0 to 0x7 means success, 0x8 and above means failure.' $script:srgColors.Info
+		Set-srgStatus "Task $path$name created."
 	} catch {
 		$ui.RunLog.Clear()
-		Add-srgLogLine "Aufgabe konnte nicht angelegt werden: $($_.Exception.Message)" $script:srgColors.Critical
-		Set-srgStatus 'Aufgabe nicht angelegt.' -IsError
+		Add-srgLogLine "Task could not be created: $($_.Exception.Message)" $script:srgColors.Critical
+		Set-srgStatus 'Task not created.' -IsError
 	} finally { $ui.Form.Cursor = 'Default' }
 	Show-srgOutTab 1
 }

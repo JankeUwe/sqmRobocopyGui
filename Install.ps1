@@ -122,7 +122,7 @@ try {
 # ---------------------------------------------------------------------------
 $shortcutName = 'sqmRobocopyGui.lnk'
 if ($importOk) {
-    Write-Host "Legt Startmenue-Eintrag an..." -ForegroundColor Cyan
+    Write-Host "Creating Start menu entry..." -ForegroundColor Cyan
     try {
         $menuDir  = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
         $otherLnk = Join-Path ([Environment]::GetFolderPath('Programs')) $shortcutName
@@ -138,14 +138,14 @@ if ($importOk) {
         $shortcut.TargetPath       = $psExe
         $shortcut.Arguments        = "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"Import-Module '$psd1Installed'; Show-sqmRobocopyGui`""
         $shortcut.WorkingDirectory = [Environment]::GetFolderPath('UserProfile')
-        $shortcut.Description      = 'sqmRobocopyGui - robocopy-Befehle per GUI zusammenstellen'
+        $shortcut.Description      = 'sqmRobocopyGui - build robocopy commands in a GUI'
         $iconInstalled             = Join-Path $Destination 'Assets\sqmRobocopyGui.ico'
         $shortcut.IconLocation     = if (Test-Path $iconInstalled) { "$iconInstalled,0" } else { "$env:SystemRoot\System32\imageres.dll,109" }
         $shortcut.Save()
-        Write-Host "Startmenue-Eintrag angelegt: $shortcutPath" -ForegroundColor Green
+        Write-Host "Start menu entry created: $shortcutPath" -ForegroundColor Green
     } catch {
-        Write-Warning "Startmenue-Eintrag konnte nicht angelegt werden: $_"
-        Write-Warning "Die GUI laesst sich trotzdem starten: Show-sqmRobocopyGui"
+        Write-Warning "Start menu entry could not be created: $_"
+        Write-Warning "You can still start the GUI with: Show-sqmRobocopyGui"
     }
 }
 
@@ -154,9 +154,9 @@ if ($importOk) {
 # ---------------------------------------------------------------------------
 if ($importOk) {
     Write-Host ""
-    Write-Host "Naechste Schritte:" -ForegroundColor Cyan
-    Write-Host "  Startmenue > 'sqmRobocopyGui'                              # GUI per Klick" -ForegroundColor Gray
+    Write-Host "Next steps:" -ForegroundColor Cyan
+    Write-Host "  Start menu > 'sqmRobocopyGui'                              # GUI with a click" -ForegroundColor Gray
     Write-Host "  Show-sqmRobocopyGui                                        # GUI" -ForegroundColor Gray
-    Write-Host "  Show-sqmRobocopyGui -Source D:\Daten -Destination E:\Kopie  # GUI, vorbelegt" -ForegroundColor Gray
-    Write-Host "  Get-Help New-sqmRobocopyCommand -Examples                  # Generator per Skript" -ForegroundColor Gray
+    Write-Host "  Show-sqmRobocopyGui -Source D:\Data -Destination E:\Copy    # GUI, prefilled" -ForegroundColor Gray
+    Write-Host "  Get-Help New-sqmRobocopyCommand -Examples                  # generator from a script" -ForegroundColor Gray
 }

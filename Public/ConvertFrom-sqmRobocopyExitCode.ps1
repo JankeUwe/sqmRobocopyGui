@@ -1,10 +1,10 @@
 ﻿function ConvertFrom-sqmRobocopyExitCode {
 	<#
 	.SYNOPSIS
-		Uebersetzt einen robocopy-Exitcode (Bitmaske) in Klartext.
+		Translates a robocopy exit code (bit mask) into plain text.
 	.DESCRIPTION
-		0-7 = Erfolg (1 kopiert, 2 zusaetzliche Dateien im Ziel, 4 Mismatch), ab 8 = Fehler.
-		Praktisch nach "& robocopy.exe ..." oder fuer das Ergebnis einer geplanten Aufgabe.
+		0-7 = success (1 copied, 2 extra files in the destination, 4 mismatch), 8 and above = failure.
+		Handy after "& robocopy.exe ..." or for the result of a scheduled task.
 	.EXAMPLE
 		robocopy D:\A D:\B /E; ConvertFrom-sqmRobocopyExitCode $LASTEXITCODE
 	#>

@@ -25,10 +25,10 @@ set "IS_ADMIN=%errorlevel%"
 :: ---------------------------------------------------------------
 if "%IS_ADMIN%" neq "0" (
     echo.
-    echo  sqmRobocopyGui - Elevation erforderlich
+    echo  sqmRobocopyGui - elevation required
     echo  ============================================================
-    echo  Die Installation erfolgt fuer alle Benutzer und benoetigt Administratorrechte.
-    echo  Starte UAC-Abfrage ...
+    echo  The module is installed for all users and needs administrator rights.
+    echo  Starting UAC prompt ...
     echo.
     if "%DESTINATION%"=="" (
         powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^

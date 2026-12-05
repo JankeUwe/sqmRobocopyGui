@@ -1,16 +1,16 @@
 ﻿function ConvertFrom-sqmRobocopyCommand {
 	<#
 	.SYNOPSIS
-		Zerlegt eine vorhandene robocopy-Befehlszeile oder Auftragsdatei (.RCJ) in den Parameter-Hashtable.
+		Parses an existing robocopy command line or job file (.RCJ) into the parameter hashtable.
 	.DESCRIPTION
-		Das Ergebnis passt direkt zu New-sqmRobocopyCommand, Test-sqmRobocopyParameter und der GUI
-		(Schaltflaeche "Befehl importieren"). Unbekannte Optionen werden als Warnung gemeldet und
-		uebersprungen. Ein vorangestelltes "robocopy" / "robocopy.exe" und Zeilenfortsetzungen
-		(^ in cmd, ` in PowerShell) werden ignoriert.
+		The result fits New-sqmRobocopyCommand, Test-sqmRobocopyParameter and the GUI
+		("Import command" button) directly. Unknown options are reported as a warning and
+		skipped. A leading "robocopy" / "robocopy.exe" and line continuations
+		(^ in cmd, ` in PowerShell) are ignored.
 	.EXAMPLE
-		ConvertFrom-sqmRobocopyCommand 'robocopy "D:\Daten\" \\nas\backup *.docx /MIR /R:3 /W:5 /XD "~tmp" /LOG:C:\Logs\daten.log'
+		ConvertFrom-sqmRobocopyCommand 'robocopy "D:\Data\" \\nas\backup *.docx /MIR /R:3 /W:5 /XD "~tmp" /LOG:C:\Logs\data.log'
 	.EXAMPLE
-		ConvertFrom-sqmRobocopyCommand -JobFile C:\Jobs\Nacht.RCJ
+		ConvertFrom-sqmRobocopyCommand -JobFile C:\Jobs\Nightly.RCJ
 	#>
 	[CmdletBinding(DefaultParameterSetName = 'Line')]
 	param(
@@ -30,7 +30,7 @@
 		$name = $name -replace '\[.*$', ''      # "/SPARSE[:J/N]" in RCJ-Dateien
 		if ($name -eq 'IF') { return 'IF' }
 		$def = $lookup[$name]
-		if (-not $def) { Write-Warning "Unbekannte Option '$Token' uebersprungen."; return $null }
+		if (-not $def) { Write-Warning "Unknown option '$Token' skipped."; return $null }
 		$name = $def.Name
 		switch ($def.Type) {
 			'Switch' { $result[$name] = $true }

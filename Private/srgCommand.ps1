@@ -108,8 +108,8 @@ function Join-srgCmdLine([string[]]$Arguments, [switch]$Batch) {
 }
 
 function Get-srgExitCodeText([int]$ExitCode) {
-	if ($ExitCode -eq 0) { return 'nichts zu tun - Quelle und Ziel sind bereits synchron' }
-	if ($ExitCode -lt 0) { return 'robocopy wurde abgebrochen' }
+	if ($ExitCode -eq 0) { return 'nothing to do - source and destination are already in sync' }
+	if ($ExitCode -lt 0) { return 'robocopy was cancelled' }
 	$parts = foreach ($b in $script:srgExitBits) { if ($ExitCode -band $b.Bit) { $b.Text } }
 	$parts -join ', '
 }

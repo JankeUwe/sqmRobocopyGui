@@ -22,8 +22,8 @@ $m = Get-Module sqmRobocopyGui
 
 # Testordner mit Leerzeichen, Umlaut und Prozentzeichen im Namen
 $root = Join-Path ([IO.Path]::GetTempPath()) ("srgTest " + [guid]::NewGuid().ToString('N').Substring(0, 6) + " " + [char]0x00E4 + " 100%")
-$src = Join-Path $root 'Quelle A'
-$dst = Join-Path $root 'Ziel B'
+$src = Join-Path $root 'Source A'
+$dst = Join-Path $root 'Target B'
 [void](New-Item -ItemType Directory -Path (Join-Path $src 'sub 1'), (Join-Path $src 'skip me'), (Join-Path $src 'leer') -Force)
 Set-Content (Join-Path $src 'a.txt') 'a'
 Set-Content (Join-Path $src 'b.bak') 'b'
@@ -76,7 +76,7 @@ try {
 	Assert-That (($args_ -join '|') -eq 'C:\A|C:\B|/XD|x|y') 'Format Arguments liefert die rohe Liste'
 	$task = New-sqmRobocopyCommand -Parameter @{ Source = 'C:\A'; Destination = 'C:\B'; E = $true } -Format ScheduledTask -ScheduleType Weekly -ScheduleWeekDays Monday, Friday -ScheduleTime '23:30'
 	Assert-That ($task -match "New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Friday -At '23:30'") 'Aufgabe: woechentlicher Trigger'
-	Assert-That ($task -match '\$taskName  = ''Robocopy A nach B''') 'Aufgabe: Name automatisch'
+	Assert-That ($task -match '\$taskName  = ''Robocopy A to B''') 'Aufgabe: Name automatisch'
 	$none = New-sqmRobocopyCommand -Parameter @{ Source = 'C:\A'; Destination = 'C:\B' } -Format ScheduledTask -ScheduleType None
 	Assert-That ($none -notmatch '\$trigger') 'Aufgabe ohne Zeitplan hat keinen Trigger'
 	$tsOk = $true
@@ -165,7 +165,7 @@ try {
 	$batFile = Join-Path $root 'run.cmd'
 	[IO.File]::WriteAllText($batFile, (New-sqmRobocopyCommand -Parameter $p -Format Batch), (New-Object Text.UTF8Encoding($false)))
 	$out = cmd.exe /d /c "`"$batFile`""
-	Assert-That ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $dst 'sub 1\c.txt')) -and ($out -join ' ') -match 'robocopy OK - Exitcode 1') 'Batch kopiert, Exitcode 1 -> 0'
+	Assert-That ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $dst 'sub 1\c.txt')) -and ($out -join ' ') -match 'robocopy OK - exit code 1') 'Batch kopiert, Exitcode 1 -> 0'
 	# PowerShell-Skript mit Protokolldatei (Prozent und Umlaut im Pfad)
 	Remove-Item $dst -Recurse -Force
 	$log = Join-Path $root 'log 100%.log'
@@ -193,6 +193,33 @@ try {
 			Assert-That ($ui.Fields.Count -eq $defs.Count) "alle $($defs.Count) Optionen als Feld"
 			Assert-That ($ui.Output.Text -like 'robocopy *') 'Befehl wird angezeigt'
 			Assert-That ($ui.Fields['E'].Check.Checked -and $ui.Fields['R'].Text.Text -eq '3') 'Startwerte /E /R:3 /W:5'
+			# Oberflaeche durchgehend en-US: Beschriftungen, Knoepfe, Tooltips, Klapplisten, Spaltenkoepfe,
+			# Hilfetexte aller Optionen, Vorlagen, Pruefmeldungen und die erzeugten Skripte
+			$germanPattern = '(?i)\b(und|nicht|der|die|das|auf|fuer|ueber|bitte|quelle|ziel|pruef\w*|aender\w*|keine?|wird|ausfuehren|protokoll|oder|mit|datei\w*|ordner|vorlage|aufgabe|fehler|hinweis|zeitplan|trockenlauf|abbrechen|loesch\w*|konto|laeuft|gesetzt|kopier\w*|verzeichnis\w*)\b'
+			$uiTexts = New-Object System.Collections.Generic.List[string]
+			$collectTexts = {
+				param ($c)
+				if ($c.Text -and $c -isnot [System.Windows.Forms.RichTextBox] -and $c -isnot [System.Windows.Forms.TextBox] -and $c -isnot [System.Windows.Forms.ComboBox]) { $uiTexts.Add([string]$c.Text) }
+				$tt = $ui.Tip.GetToolTip($c); if ($tt) { $uiTexts.Add($tt) }
+				if ($c -is [System.Windows.Forms.ComboBox] -and $c.DropDownStyle -eq 'DropDownList') { foreach ($it in $c.Items) { $uiTexts.Add([string]$it) } }
+				if ($c -is [System.Windows.Forms.ListBox]) { foreach ($it in $c.Items) { $uiTexts.Add([string]$it) } }
+				if ($c -is [System.Windows.Forms.DataGridView]) { foreach ($col in $c.Columns) { $uiTexts.Add([string]$col.HeaderText) } }
+				foreach ($k in $c.Controls) { & $collectTexts $k }
+			}
+			& $collectTexts $form
+			foreach ($d in $defs) { & $m { Show-srgHelp $args[0] } $d.Name; $uiTexts.Add($ui.Help.Text) }
+			foreach ($k in @(& $m { (Get-srgPreset).Keys })) { $uiTexts.Add([string]$k) }
+			foreach ($code in 0, 1, 3, 7, 8, 16, 24, -1) { $uiTexts.Add((ConvertFrom-sqmRobocopyExitCode $code).Text) }
+			$probe = @{ Source = 'rel'; Destination = 'E:\'; MIR = $true; PURGE = $true; MOV = $true; NOCOPY = $true; XN = $true; XO = $true; XX = $true; TEE = $true; PF = $true; Threshold = '1M'; LOG = 'C:\x.log'; SAVE = 'C:\j'; MT = $true; IPG = '5'; EFSRAW = $true; MON = '1'; REG = $true; COPYALL = $true; MAX = '1K'; MIN = 'x'; MAXAGE = '20261399'; RH = '2500-0000'; COPY = 'DQ'; SPARSE = 'Q'; IoRate = '1X'; LEV = 'x'; JOB = 'a*b'; Files = 'a\b.txt'; Foo = 1 }
+			foreach ($i in @(Test-sqmRobocopyParameter -Parameter $probe -CheckPath) + @(Test-sqmRobocopyParameter -Parameter @{ Destination = 'C:\A\B'; Source = 'C:\A\B\*' })) { $uiTexts.Add($i.Message) }
+			foreach ($fmt in 'Batch', 'PowerShell', 'ScheduledTask') {
+				foreach ($user in 'SYSTEM', 'someone') {
+					$code = New-sqmRobocopyCommand -Parameter @{ Source = 'C:\A'; Destination = 'C:\B'; E = $true } -Format $fmt -TaskUser $user
+					$uiTexts.Add(($code -split "`n" | Where-Object { $_ -match '^\s*(::|#|echo|throw|Write-Host|if|\s+throw)' }) -join ' ')
+				}
+			}
+			$germanHits = @($uiTexts | Where-Object { $_ -match $germanPattern })
+			Assert-That ($germanHits.Count -eq 0) ("Oberflaeche en-US, $($uiTexts.Count) Texte geprueft" + $(if ($germanHits) { ' - deutsch: ' + ($germanHits -join ' | ') }))
 			$ui.Fields['MIR'].Check.Checked = $true
 			Assert-That (-not $ui.Fields['E'].Check.Checked) 'exklusive Option waehlt die andere ab'
 			$ui.Fields['MT'].Check.Checked = $true
@@ -207,12 +234,12 @@ try {
 			$ui.Fields['XF'].Text.Text = 'Thumbs.db'
 			foreach ($k in @($ui.Formats.Keys)) {
 				$ui.Formats[$k].Checked = $true
-				Assert-That ($ui.Output.Text -and $ui.Output.Text -notmatch 'kann nicht erzeugt') "Format $k"
+				Assert-That ($ui.Output.Text -and $ui.Output.Text -notmatch 'cannot be generated') "Format $k"
 			}
 			Assert-That ($ui.TaskBox.Visible -and $ui.CreateTask.Visible) 'Aufgaben-Optionen bei Geplante Aufgabe sichtbar'
 			$ui.Formats['CommandLine'].Checked = $true
 			Assert-That (-not $ui.TaskBox.Visible) 'Aufgaben-Optionen sonst ausgeblendet'
-			& $m { Set-srgPreset 'SQL-Backups verteilen (*.bak, *.trn)' }
+			& $m { Set-srgPreset 'Distribute SQL backups (*.bak, *.trn)' }
 			Assert-That ($ui.Files.Text -eq '*.bak; *.trn' -and $ui.Source.Text -eq $src) 'Vorlage setzt Dateien, behaelt Quelle'
 			& $m { Set-srgValues (ConvertFrom-sqmRobocopyCommand $args[0]) } $line
 			Assert-That ($ui.Output.Text -eq (New-sqmRobocopyCommand -Parameter $h)) 'Import in die GUI ergibt denselben Befehl'
@@ -223,13 +250,18 @@ try {
 			$t = [DateTime]::Now
 			while (($ui.Timer.Enabled -or -not $ui.Runner.Finished) -and ([DateTime]::Now - $t).TotalSeconds -lt 30) { Start-Sleep -Milliseconds 50; [System.Windows.Forms.Application]::DoEvents() }
 			Assert-That ($ui.Runner.ExitCode -eq 1 -and -not (Test-Path $dst)) 'GUI-Trockenlauf: Exitcode 1, nichts kopiert'
-			Assert-That ($ui.RunLog.Text -match 'Trockenlauf - Exitcode 1' -and $ui.Run.Enabled) 'GUI-Trockenlauf: Ergebnis im Protokoll, Knoepfe wieder aktiv'
+			Assert-That ($ui.RunLog.Text -match 'Dry run - Exit code 1' -and $ui.Run.Enabled) 'GUI-Trockenlauf: Ergebnis im Protokoll, Knoepfe wieder aktiv'
+			# eigene Zeilen der GUI im Protokoll (erste zwei, letzte) - die robocopy-Ausgabe selbst folgt der Windows-Sprache
+			$logLines = @($ui.RunLog.Lines | Where-Object { $_.Trim() })
+			$ownLines = @($logLines[1], $logLines[-1], $ui.ProgText.Text)
+			$logHits = @($ownLines | Where-Object { $_ -match $germanPattern })
+			Assert-That ($logHits.Count -eq 0) ("GUI-Protokollzeilen en-US" + $(if ($logHits) { ': ' + ($logHits -join ' | ') }))
 			& $m { Start-srgRun }
 			$t = [DateTime]::Now
 			while (($ui.Timer.Enabled -or -not $ui.Runner.Finished) -and ([DateTime]::Now - $t).TotalSeconds -lt 30) { Start-Sleep -Milliseconds 50; [System.Windows.Forms.Application]::DoEvents() }
 			Assert-That ($ui.Runner.ExitCode -eq 1 -and (Test-Path (Join-Path $dst 'sub 1\c.txt')) -and -not (Test-Path (Join-Path $dst 'skip me'))) 'GUI-Lauf kopiert mit /XD'
 			Assert-That ($ui.RunLog.Text -match ([regex]::Escape('c.txt'))) 'GUI-Lauf: Dateien im Live-Protokoll'
-			Assert-That ($ui.DestinationState.Text -eq 'vorhanden') 'Zielstatus nach dem Lauf aktualisiert'
+			Assert-That ($ui.DestinationState.Text -eq 'exists') 'Zielstatus nach dem Lauf aktualisiert'
 			# Abbrechen
 			$ui.Fields['E'].Check.Checked = $true
 			$ui.Fields['MON'].Text.Text = '1'
@@ -238,7 +270,7 @@ try {
 			& $m { Stop-srgRun }
 			$t = [DateTime]::Now
 			while (($ui.Timer.Enabled -or -not $ui.Runner.Finished) -and ([DateTime]::Now - $t).TotalSeconds -lt 15) { Start-Sleep -Milliseconds 50; [System.Windows.Forms.Application]::DoEvents() }
-			Assert-That ($ui.Runner.Cancelled -and $ui.Runner.Finished -and $ui.RunLog.Text -match 'Abgebrochen') 'Abbrechen beendet einen /MON-Lauf'
+			Assert-That ($ui.Runner.Cancelled -and $ui.Runner.Finished -and $ui.RunLog.Text -match 'Cancelled') 'Abbrechen beendet einen /MON-Lauf'
 		} finally {
 			$form.Close(); $form.Dispose()
 		}

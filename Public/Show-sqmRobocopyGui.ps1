@@ -1,24 +1,24 @@
 ﻿function Show-sqmRobocopyGui {
 	<#
 	.SYNOPSIS
-		Startet die WinForms-Oberflaeche fuer robocopy.
+		Starts the WinForms user interface for robocopy.
 	.DESCRIPTION
-		Alle robocopy-Optionen in Kategorien, mit Hilfe zu jeder Option, Vorlagen, Live-Pruefung und
-		sofortiger Ausgabe als Kommandozeile, Batch, PowerShell oder geplante Aufgabe. Quelle und Ziel
-		per Ordnerdialog, Verlauf oder Drag & Drop aus dem Explorer. Trockenlauf (/L) und echter Lauf
-		mit Live-Protokoll, Fortschritt und Exitcode-Auswertung.
+		All robocopy options in categories, with help for every option, presets, live validation and
+		instant output as command line, batch, PowerShell or scheduled task. Source and destination
+		via folder dialog, history or drag & drop from Explorer. Dry run (/L) and real run
+		with live log, progress and exit code evaluation.
 	.PARAMETER Source
-		Quellordner vorbelegen.
+		Prefills the source folder.
 	.PARAMETER Destination
-		Zielordner vorbelegen.
+		Prefills the destination folder.
 	.PARAMETER CommandLine
-		Vorhandene robocopy-Zeile in die Felder uebernehmen.
+		Loads an existing robocopy line into the fields.
 	.PARAMETER PassThru
-		Formular nur aufbauen, nicht-modal anzeigen und zurueckgeben (fuer automatisierte Tests).
+		Only builds the form, shows it modeless and returns it (for automated tests).
 	.EXAMPLE
 		Show-sqmRobocopyGui
 	.EXAMPLE
-		Show-sqmRobocopyGui -Source D:\Daten -Destination \\nas\backup\Daten
+		Show-sqmRobocopyGui -Source D:\Data -Destination \\nas\backup\Data
 	.EXAMPLE
 		Show-sqmRobocopyGui -CommandLine 'robocopy D:\A E:\A /MIR /R:3 /W:5'
 	#>

@@ -1,6 +1,34 @@
 # sqmRobocopyGui - Changelog
 
-## [Unreleased]
+## [0.1.6.0] - 2026-12-05
+
+### Aenderungen
+
+- Die Oberflaeche ist durchgehend englisch (en-US): Fenstertitel, Beschriftungen, Schaltflaechen,
+  Tooltips, Platzhaltertexte, Kategorien, Vorlagen, Klapplisten (Zeitplan, Wochentage),
+  Spaltenkoepfe und Eintraege der Pruefliste (`Error` / `Warning`), Hilfetexte aller 95 Optionen,
+  Rueckfragen, Statusmeldungen und die eigenen Zeilen im Ausfuehrungsprotokoll. Die Ausgabe von
+  robocopy.exe selbst folgt weiter der Anzeigesprache von Windows.
+- Englisch sind auch die Meldungen von `Test-sqmRobocopyParameter`, die Warnungen und Fehler der
+  Skriptfunktionen, der Exitcode-Text von `ConvertFrom-sqmRobocopyExitCode`, die Kommentare und
+  Ausgaben der erzeugten Batch-, PowerShell- und Aufgaben-Skripte (automatischer Aufgabenname
+  jetzt "Robocopy *Quelle* to *Ziel*"), die Get-Help-Texte und die Ausgaben von `Install.cmd` /
+  `Install.ps1`. Wer Skripte auf die bisherigen deutschen Texte prueft (z.B. "robocopy OK -
+  Exitcode"), muss sie anpassen: jetzt "robocopy OK - exit code".
+- Handbuch: Text bleibt deutsch, alle zitierten Beschriftungen entsprechen der englischen GUI;
+  neues Bildschirmfoto.
+
+### Fehler
+
+- Die Titelleiste und die Kopfzeile der erzeugten Skripte zeigten immer die Version 0.1.0.0. Die
+  Version kommt jetzt aus dem Modulmanifest.
+
+### Tests
+
+- `Tests\Test-sqmRobocopyGui.ps1` sammelt alle Texte des Fensters (auch der ausgeblendeten
+  Kategorien), Tooltips, Klapplisten-Eintraege, Spaltenkoepfe, Hilfetexte, Vorlagen,
+  Pruefmeldungen, Exitcode-Texte und die Kommentare der erzeugten Skripte (764 Texte) und prueft
+  sie auf deutsche Woerter; ebenso die eigenen Protokollzeilen der GUI nach einem Trockenlauf.
 
 ### Intern
 
