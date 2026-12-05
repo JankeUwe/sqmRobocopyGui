@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Intern
+
+- Zeichenroutine fuer Reiter im dunklen Design (`Invoke-srgDrawTab`): Beim Zeichnen des ersten
+  Reiters wurde der ganze Reiterstreifen dunkel uebermalt. Zeichnet Windows nur einen Reiter neu
+  (z. B. beim Zurueckwechseln auf den ersten Reiter), verschwanden dadurch alle anderen
+  Reiterkoepfe. Jetzt fuellt jeder Reiter nur seine eigene Spalte. Die GUI enthaelt derzeit keinen
+  TabControl, fuer Anwender aendert sich nichts; die Korrektur verhindert den Fehler, sobald einer
+  hinzukommt. Geprueft unter Windows PowerShell 5.1 mit einem Test-TabControl: vorher 4 von 5
+  Reiterkoepfen leer, nachher alle 5 vollstaendig.
+
 ### Veroeffentlicht auf der PowerShell Gallery
 
 - `Install-Module sqmRobocopyGui -Scope CurrentUser`. README und Handbuch nennen die Gallery-Installation.
